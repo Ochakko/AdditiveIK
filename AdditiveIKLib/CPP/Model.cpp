@@ -136,6 +136,7 @@ extern int g_dspushedL3;
 extern int g_dspushedR3;
 extern ChaCamera g_chacamera;
 extern GRASSMOVER g_grassmover;
+extern ChaScene* g_chascene;
 
 static bool s_workingChkinView = false;
 
@@ -703,6 +704,10 @@ int CModel::InitParams(int srcrefposnum)
 	m_matView.SetIdentity();
 	m_matProj.SetIdentity();
 
+	m_motinfo.clear();
+	m_ArrayIndex2MotID.clear();
+	m_MotID2ArrayIndex.clear();
+	m_Name2MotID.clear();
 	m_curmotinfo = nullptr;
 
 	m_modeldisp = true;
@@ -847,6 +852,8 @@ int CModel::DestroyObjs()
 		m_gltfloader = nullptr;
 	}
 
+
+
 	if (m_mch) {
 		delete m_mch;
 		m_mch = nullptr;
@@ -908,6 +915,9 @@ int CModel::DestroyAllMotionInfo()
 		}
 	}
 	m_motinfo.clear();
+	m_ArrayIndex2MotID.clear();
+	m_MotID2ArrayIndex.clear();
+	m_Name2MotID.clear();
 
 	m_curmotinfo = nullptr;
 
@@ -1055,6 +1065,79 @@ int CModel::LoadMQO( ID3D12Device* pdev, const WCHAR* wfile, const WCHAR* modelf
 
 	return 0;
 }
+
+int CModel::AddMotionOnLoadFbxFile(bool dorefreshtl, 
+	int (*srcOnAddMotion)(int srcmotid, bool dorefreshtl),
+	int (*srcOnAnimMenu)(bool dorefreshflag, int selindex, int saveundoflag),
+	void (*srcOnRenderNowLoading)())
+{
+	//2026/11/14
+	if ((srcOnAddMotion == nullptr) || (srcOnAnimMenu == nullptr) || (srcOnRenderNowLoading == nullptr)) {
+		_ASSERT(0);
+		return 1;
+	}
+
+	{
+		int addcount = 0;
+		int lastmotid = -1;
+		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+		for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end();) {//){ itrmotinfo++) {
+			MOTINFO* currentmi = itrmotinfo->second;
+			if (currentmi && (currentmi->motid > 0)) {
+				m_ArrayIndex2MotID[addcount] = currentmi->motid;
+				m_MotID2ArrayIndex[currentmi->motid] = addcount;
+				m_Name2MotID[currentmi->motname] = currentmi->motid;
+			}
+			else {
+				//存在しないときにエントリーを作ると　モーション数に数えられてしまうので　以下をコメントアウト
+				//m_ArrayIndex2MotID[addcount] = -1;
+				//m_MotID2ArrayIndex[0] = -1;
+				//char dummyname[256] = { 0 };
+				//sprintf_s(dummyname, 256, "dummy_%d", addcount);
+				//m_Name2MotID[dummyname] = -1;
+			}
+			itrmotinfo++;
+			addcount++;
+		}
+	}
+	
+	{
+		int addcount = 0;
+		int lastmotid = -1;
+		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+		for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end();) {//){ itrmotinfo++) {
+			MOTINFO* currentmi = itrmotinfo->second;
+			if (currentmi && (currentmi->motid > 0)) {
+				lastmotid = currentmi->motid;
+				SetCurrentMotion(lastmotid);
+				(srcOnAddMotion)(currentmi->motid, ((itrmotinfo++) == m_motinfo.end()));//最後のモーション!!!!!! 2021/08/19
+				(srcOnRenderNowLoading)();
+			}
+			else {
+				itrmotinfo++;
+			}
+			addcount++;
+		}
+	}
+
+	int motnum = GetMotInfoSize();
+	if (motnum > 0) {
+		//2024/06/09
+		//ファイルを開いた直後には、ボーンモーション編集可能なモーションを選択しておく
+		//カメラアニメしか無い場合は次の処理はしない
+		bool cameraanimflag = false;
+		MOTINFO firstvalidmi = GetFirstValidMotInfo(cameraanimflag);
+		if (firstvalidmi.motid > 0) {
+			int selindex = g_chascene->MotID2SelIndex(g_chascene->FindModelIndex(this), firstvalidmi.motid);
+			if (selindex >= 0) {
+				(srcOnAnimMenu)(dorefreshtl, selindex, 1);
+			}
+		}
+	}
+
+	return 0;
+}
+
 
 int CModel::LoadFBX(int skipdefref, ID3D12Device* pdev, const WCHAR* wfile, const WCHAR* modelfolder, 
 	float srcmult, FbxManager* psdk, FbxImporter** ppimporter, FbxScene** ppscene, 
@@ -2830,7 +2913,7 @@ int CModel::UpdateMatrix(bool limitdegflag,
 
 	int chkcnt = 0;
 	int motionorder = -1;
-	unordered_map<int, MOTINFO*>::iterator itrmi;
+	std::unordered_map<int, MOTINFO*>::iterator itrmi;
 	for( itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++ ){
 		MOTINFO* chkmi = itrmi->second;
 		if( chkmi ){
@@ -3864,6 +3947,19 @@ int CModel::FillTimeLine(OrgWinGUI::OWP_Timeline& timeline, unordered_map<int, i
 //	}
 //}
 
+int CModel::GetMaxMotID()
+{
+	int maxmotid = 0;
+	std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+	for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
+		int chkmotid = itrmotinfo->first;
+		if (chkmotid > maxmotid) {
+			maxmotid = chkmotid;
+		}
+	}
+	return maxmotid;
+}
+
 int CModel::AddMotion(const char* srcname, const WCHAR* wfilename, double srcleng, int* dstid)
 {
 
@@ -3883,20 +3979,7 @@ int CModel::AddMotion(const char* srcname, const WCHAR* wfilename, double srclen
 
 	//int samenamecount = 0;
 
-	int maxid = 0;
-	unordered_map<int, MOTINFO*>::iterator itrmi;
-	for (itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++){
-		MOTINFO* chkmi = itrmi->second;
-		if (chkmi){
-			if (maxid < chkmi->motid){
-				maxid = chkmi->motid;
-			}
-
-			//if (strcmp(chkmi->motname, srcname) == 0) {
-			//	samenamecount++;
-			//}
-		}
-	}
+	int maxid = GetMaxMotID();
 	int newid = maxid + 1;
 
 
@@ -3931,9 +4014,7 @@ int CModel::AddMotion(const char* srcname, const WCHAR* wfilename, double srclen
 	newmi->loopflag = 1;
 	newmi->saveloopflagMOA = newmi->loopflag;
 
-	m_motinfo[(int)m_motinfo.size()] = newmi;//2021/08/26 eraseすることがあるのでindex = motid - 1とは限らない
-
-
+	m_motinfo[newid] = newmi;//2021/08/26 eraseすることがあるのでindex = motid - 1とは限らない //2026/11/14 maxmotid + 1
 
 
 	//初期化　2022/08/28
@@ -4035,24 +4116,23 @@ int CModel::AddMotion(const char* srcname, const WCHAR* wfilename, double srclen
 
 int CModel::BackUpLoopFlag()
 {
-	int motnum;
-	motnum = (int)m_motinfo.size();
-	int miindex;
-	for (miindex = 0; miindex < motnum; miindex++) {
-		MOTINFO* currentmi = m_motinfo[miindex];
+	//2026/11/14
+	std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+	for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
+		MOTINFO* currentmi = itrmotinfo->second;
 		if (currentmi) {
 			currentmi->BackUpLoopFlag();
 		}
 	}
+
 	return 0;
 }
 int CModel::RestoreLoopFlag()
 {
-	int motnum;
-	motnum = (int)m_motinfo.size();
-	int miindex;
-	for (miindex = 0; miindex < motnum; miindex++) {
-		MOTINFO* currentmi = m_motinfo[miindex];
+	//2026/11/14
+	std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+	for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
+		MOTINFO* currentmi = itrmotinfo->second;
 		if (currentmi) {
 			currentmi->RestoreLoopFlag();
 		}
@@ -4069,7 +4149,6 @@ int CModel::SetCurrentMotion( int srcmotid )
 	//	return 1;
 	//}
 
-	//m_curmotinfo = m_motinfo[ srcmotid - 1 ];//idは１から
 	m_curmotinfo = GetMotInfoPtr(srcmotid);//2021/08/26 eraseすることがあるのでindex = motid - 1とは限らない
 	if( !m_curmotinfo ){
 		_ASSERT( 0 );
@@ -4304,7 +4383,7 @@ int CModel::GetMotionSpeed( double* dstspeed )
 int CModel::DeleteMotion( int motid )
 {
 	//##############################################################
-	//削除によりmapのm_motinfo[]の添え字は変わるがmotidは変わらない
+	//削除によりmapのmotidは変わらない
 	//##############################################################
 
 
@@ -4318,37 +4397,60 @@ int CModel::DeleteMotion( int motid )
 	for( itrbone = m_bonelist.begin(); itrbone != m_bonelist.end(); itrbone++ ){
 		CBone* curbone = itrbone->second;
 		if( curbone && (curbone->IsSkeleton())){
-			CallF( curbone->DeleteMotion( motid ), return 1 );
+			CallF( curbone->DeleteMotion(motid), return 1 );
 		}
 	}
 
-	int miindex;
-	miindex = MotionID2Index(motid);
-	if (miindex >= 0) {
-		MOTINFO* delmi = m_motinfo[miindex];
-		if (delmi) {
-			//delete delmi;
-			free(delmi);
-		}
+	if (motid > 0) {
+		m_ArrayIndex2MotID.clear();
+		m_MotID2ArrayIndex.clear();
+		m_Name2MotID.clear();
+
+		//MOTINFO* delmi = m_motinfo[motid];
+		//if (delmi) {
+		//	//delete delmi;
+		//	free(delmi);
+		//}
 
 		std::unordered_map<int, MOTINFO*> tmpmimap;
 		tmpmimap.clear();
 
-		int destindex = 0;
-		int srcindex;
-		for (srcindex = 0; srcindex < m_motinfo.size(); srcindex++) {
-			if (srcindex != miindex) {
-				tmpmimap[destindex] = m_motinfo[srcindex];
-				destindex++;
+		//2026/11/14
+		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+		for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
+			MOTINFO* currentmi = itrmotinfo->second;
+			if ((currentmi != nullptr) && (currentmi->motid > 0) && (currentmi->motid != motid)) {
+				tmpmimap[currentmi->motid] = currentmi;//2026/11/14 motidは変更しない
+			}
+			else if ((currentmi != nullptr) && (currentmi->motid == motid)) {
+				free(currentmi);//2026/11/14
 			}
 		}
 
 		m_motinfo.clear();
 
-		for (srcindex = 0; srcindex < tmpmimap.size(); srcindex++) {
-			m_motinfo[srcindex] = tmpmimap[srcindex];
-		}
+		//2026/11/14
+		int setcount = 0;
+		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo2;
+		for (itrmotinfo2 = tmpmimap.begin(); itrmotinfo2 != tmpmimap.end(); itrmotinfo2++) {
+			MOTINFO* currentmi = itrmotinfo2->second;
+			if ((currentmi != nullptr) && (currentmi->motid > 0)) {
+				m_motinfo[currentmi->motid] = currentmi;//2026/11/14 motidは変更しない
 
+				m_ArrayIndex2MotID[setcount] = currentmi->motid;
+				m_MotID2ArrayIndex[currentmi->motid] = setcount;
+				m_Name2MotID[currentmi->motname] = currentmi->motid;
+				setcount++;
+			}
+			else {
+				//存在しないエントリーを作ると　モーション数が違ってしまうので　下記をコメントアウト
+				//m_ArrayIndex2MotID[setcount] = 0;
+				//m_MotID2ArrayIndex[0] = setcount;
+				//char dummyname[256] = { 0 };
+				//sprintf_s(dummyname, 256, "dummy_%d", setcount);
+				//m_Name2MotID[dummyname] = 0;
+			}
+		}
 	}
 
 	int undono;
@@ -4362,6 +4464,11 @@ int CModel::DeleteMotion( int motid )
 		if (m_undoblendshape[undono].GetSaveMotInfo().motid == motid) {
 			m_undoblendshape[undono].SetValidFlag(0);
 		}
+	}
+
+	if (!m_motinfo.empty()) {
+		int firstmotid = ArrayIndex2MotID(0);
+		m_curmotinfo = GetMotInfoPtr(firstmotid);
 	}
 
 	CreateMotChangeHandlerIfNot();//2025/02/09 MOA用データ　モーションの増減に対応
@@ -5123,7 +5230,6 @@ int CModel::TransformBone( int winx, int winy, int srcboneno, ChaVector3* worldp
 
 int CModel::ChangeMotFrameLeng( int motid, double srcleng )
 {
-	//MOTINFO* dstmi = m_motinfo[ motid - 1 ];//idは１から
 	MOTINFO* dstmi = GetMotInfoPtr(motid);//2021/08/26 eraseすることがあるのでindex = motid - 1とは限らない
 	if( dstmi ){
 		double befleng = dstmi->frameleng;
@@ -5166,7 +5272,6 @@ int CModel::AdvanceTime( int onefps, CEditRange srcrange, int previewflag, doubl
 	MOTINFO curmotinfo;
 	curmotinfo.Init();
 	if( srcmotid > 0 ){
-		//curmotinfo = m_motinfo[ srcmotid - 1];//idは１から
 		curmotinfo = GetMotInfo(srcmotid);//2021/08/26 eraseすることがあるのでindex = motid - 1とは限らない
 		//loopflag = 0;
 	}else{
@@ -5265,7 +5370,7 @@ int CModel::MakeEnglishName()
 		}
 	}
 
-	unordered_map<int, MOTINFO*>::iterator itrmi;
+	std::unordered_map<int, MOTINFO*>::iterator itrmi;
 	for( itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++ ){
 		MOTINFO* curmi = itrmi->second;
 		if( curmi ){
@@ -7579,31 +7684,12 @@ int CModel::GetFBXBone(FbxScene* pScene, FbxNodeAttribute::EType type, FbxNodeAt
 	}
 }
 
-int CModel::MotionID2Index( int motid )
-{
-	int retindex = -1;
-
-	int chkcnt = 0;
-	unordered_map<int,MOTINFO*>::iterator itrmotinfo;
-	for( itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++ ){
-		MOTINFO* curmi = itrmotinfo->second;
-		if( curmi ){
-			if( curmi->motid == motid ){
-				retindex = chkcnt;
-				break;
-			}
-		}
-		chkcnt++;
-	}
-	return retindex;
-}
-
 int CModel::MotionID2CameraIndex(int motid)
 {
 	int retindex = -1;
 
 	int chkcnt = 0;
-	unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+	std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
 	for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
 		MOTINFO* curmi = itrmotinfo->second;
 		if (curmi && curmi->cameramotion) {
@@ -7622,18 +7708,23 @@ FbxAnimLayer* CModel::GetAnimLayer( int motid )
 	FbxAnimLayer *retAnimLayer = 0;
 
 	if (mAnimStackNameArray.Size() <= 0) {
-		return 0;
+		return nullptr;
 	}
 
-	int motindex = MotionID2Index( motid );
-	if( motindex < 0 ){
-		return 0;
+	if(motid <= 0 ){
+		return nullptr;
+	}
+	MOTINFO* currentmi = GetMotInfoPtr(motid);
+	if (currentmi == nullptr) {
+		_ASSERT(0);
+		return nullptr;
 	}
 
-	FbxAnimStack *lCurrentAnimationStack = m_pscene->FindMember<FbxAnimStack>(mAnimStackNameArray[motindex]->Buffer());
+	//FbxAnimStack *lCurrentAnimationStack = m_pscene->FindMember<FbxAnimStack>(mAnimStackNameArray[motindex]->Buffer());
+	FbxAnimStack* lCurrentAnimationStack = m_pscene->FindMember<FbxAnimStack>(currentmi->motname);//2026/11/14
 	if (lCurrentAnimationStack == NULL){
-		_ASSERT( 0 );
-		return 0;
+		_ASSERT(0);
+		return nullptr;
 	}
 	retAnimLayer = lCurrentAnimationStack->GetMember<FbxAnimLayer>();
 
@@ -7998,7 +8089,7 @@ int CModel::CreateFBXAnim( FbxScene* pScene, FbxNode* prootnode, BOOL motioncach
 	//ボーンモーション読込ループでカメラアニメを読み込むと
 	//ボーンモーションでカメラノードの姿勢が上書きされることがあるので
 	//ループを抜けてからまとめて読み込む
-	unordered_map<int, MOTINFO*>::iterator itrmi;
+	std::unordered_map<int, MOTINFO*>::iterator itrmi;
 	for (itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++) {
 		MOTINFO* miptr = itrmi->second;
 		if (miptr && miptr->cameramotion) {
@@ -11108,7 +11199,7 @@ MOTINFO* CModel::GetRgdMorphInfo()
 
 	int motionnum = (int)m_motinfo.size();
 	if( m_rgdmorphid < motionnum ){
-		unordered_map<int,MOTINFO*>::iterator itrmi;
+		std::unordered_map<int,MOTINFO*>::iterator itrmi;
 		itrmi = m_motinfo.begin();
 		int infcnt;
 		for( infcnt = 0; infcnt < m_rgdmorphid; infcnt++ ){
@@ -25349,7 +25440,6 @@ int CModel::CreateMotChangeHandlerIfNot()
 	//####################################################################
 	EnterCriticalSection(&m_CritSection_MCE);//2025/02/09
 
-
 	if (!m_mch) {
 		m_mch = new CMCHandler(this, 10);
 		if (!m_mch) {
@@ -25359,11 +25449,10 @@ int CModel::CreateMotChangeHandlerIfNot()
 		}
 
 		//trunkを作成する
-		int setno = 0;
-		int motnum = GetMotInfoSize();
-		int miindex;
-		for (miindex = 0; miindex < motnum; miindex++) {
-			MOTINFO* pcurrentmi = GetMotInfoPtrByIndex(miindex);
+		//2026/11/14
+		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+		for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
+			MOTINFO* pcurrentmi = itrmotinfo->second;
 			if (pcurrentmi && (pcurrentmi->motid > 0)) {
 				int ret;
 
@@ -25391,19 +25480,25 @@ int CModel::CreateMotChangeHandlerIfNot()
 					LeaveCriticalSection(&m_CritSection_MCE);//2025/02/09
 					return 1;
 				}
-				setno++;
 			}
 		}
+
+		m_mch->ReorderSetno();
 	}
 	else {
+
+		int mctruncnum = m_mch->GetMCNum();
+		int motionnum = (int)m_motinfo.size();
 
 		//##############################
 		//Retargetで増えたモーションに対応
 		//##############################
+		if(motionnum > mctruncnum)
 		{
 			vector<MCELEM> addmcelem;
 			int motnum = GetMotInfoSize();
 			int miindex;
+			int addcount = 0;
 			for (miindex = 0; miindex < motnum; miindex++) {
 				MOTINFO currentmi = GetMotInfoByIndex(miindex);
 				if (currentmi.motid > 0) {
@@ -25419,7 +25514,9 @@ int CModel::CreateMotChangeHandlerIfNot()
 						mcelem.forbidnum = 0;
 						mcelem.forbidid = nullptr;
 						mcelem.notfu = 0;
+						mcelem.setno = mctruncnum + addcount;//2026/11/14
 						addmcelem.push_back(mcelem);
+						addcount++;
 					}
 				}
 			}
@@ -25439,33 +25536,35 @@ int CModel::CreateMotChangeHandlerIfNot()
 					}
 				}
 			}
+			m_mch->ReorderSetno();
 		}
 	
 		//###########################
 		//Deleteで減ったモーションに対応
 		//###########################
+		if (motionnum < mctruncnum)
 		{
-			vector<int> delsetno;
+			vector<int> delmotid;
 			int mcenum = m_mch->GetMCNum();
 			int mceindex;
 			for (mceindex = 0; mceindex < mcenum; mceindex++) {
 				MCELEM* chkmce = m_mch->GetMCElem(mceindex);
 				if (chkmce) {
 					MOTINFO mi = GetMotInfo(chkmce->id);
-					if ((mi.motid < 0) || (mi.motid != chkmce->id)) {
-						delsetno.push_back(chkmce->setno);
+					if ((mi.motid <= 0) || (mi.motid != chkmce->id)) {
+						delmotid.push_back(chkmce->id);
 					}
 				}
 			}
 
-			int delnum = (int)delsetno.size();
+			int delnum = (int)delmotid.size();
 			int delindex;
 			for (delindex = 0; delindex < delnum; delindex++) {
-				int delno = delsetno[delindex];
-				if (delno > 0) {
+				int delid = delmotid[delindex];
+				if (delid > 0) {
 					int ret;
 					bool reordersetnoflag = false;//2025/02/09 複数削除中にsetnoが変わらないようにする
-					ret = m_mch->DeleteMCElem(delno, reordersetnoflag);//2025/02/09 複数削除中にsetnoが変わらないようにする
+					ret = m_mch->DeleteMCElem(delid, reordersetnoflag);//2025/02/09 複数削除中にsetnoが変わらないようにする
 					if (ret) {
 						DbgOut(L"CModel::CreateMotChangeHandlerIfNot : mch DeleteMCElem error !!!\n");
 						_ASSERT(0);
@@ -25475,12 +25574,8 @@ int CModel::CreateMotChangeHandlerIfNot()
 				}
 			}
 			m_mch->ReorderSetno();//2025/02/09 複数削除が終了してから呼ぶ
-
 		}
 	}
-
-
-
 
 	if (!m_eventkey) {
 		m_eventkey = new CEventKey();
@@ -25517,7 +25612,27 @@ int CModel::ResetMotChangeHandler()
 	}
 	return 0;
 }
-
+//int CModel::DeleteMotionOfMOA(CMotChangeDlg* pdlg, int delmotid)
+//{
+//	if ((pdlg == nullptr) || (m_mch == nullptr) || ((m_eventkey == nullptr) && (m_eventpad == nullptr))) {
+//		return 0;
+//	}
+//
+//
+//	//pdlg->DestroyMCElem(delmotid);
+//
+//	//if (m_mch != nullptr) {
+//	//	m_mch->DestroyMCElem(delmotid);
+//	//}
+//	//if (m_eventkey != nullptr) {
+//	//	m_eventkey->DeleteMotion(delmotid);
+//	//}
+//	//if (m_eventpad != nullptr) {
+//	//	m_eventpad->DeleteMotion(delmotid);
+//	//}
+//
+//	return 0;
+//}
 
 int CModel::ChangeIdlingMotion(int srcmotid)
 {
@@ -25976,7 +26091,7 @@ int CModel::SetNewPoseByMoa_One(CFootRigDlg* pfootrigdlg, CMotChangeDlg* pmotcha
 	double curframe = 1.0;
 	double curframeleng = 0;
 	ret = GetMotionFrame(&curmotid, &curframe);
-	if (ret || (curmotid < 0)) {
+	if (ret || (curmotid <= 0)) {
 		DbgOut(L"AdditiveIK.cpp : SetNewPoseByMOA : mh GetMotionFrameNo error !!!\n");
 		_ASSERT(0);
 		return 1;

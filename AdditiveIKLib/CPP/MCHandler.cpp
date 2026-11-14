@@ -339,18 +339,24 @@ void CMCHandler::ReorderSetno()
 {
 
 	int setno = 0;
-	int mcno;
-	for( mcno = 0; mcno < m_mcnum; mcno++ ){
-		(m_mcarray + mcno)->setno = setno;
-		setno++;
-
-		int cnum;
-		for( cnum = 0; cnum < (m_mcarray + mcno)->childnum; cnum++ ){
-			((m_mcarray + mcno)->childmc + cnum)->setno = setno;
+	{
+		int mcno;
+		for (mcno = 0; mcno < m_mcnum; mcno++) {
+			(m_mcarray + mcno)->setno = setno;
 			setno++;
 		}
 	}
-
+	{
+		int mcno;
+		for (mcno = 0; mcno < m_mcnum; mcno++) {
+			int cnum;
+			for( cnum = 0; cnum < (m_mcarray + mcno)->childnum; cnum++ ){
+				MCELEM* childmc = (m_mcarray + mcno)->childmc + cnum;
+				childmc->setno = setno;				
+				setno++;
+			}
+		}
+	}
 }
 
 int CMCHandler::SetMCElem( int srcsetno, int srccookie, int srcalways, int srcframeno1, int srcframeno2, 
@@ -415,7 +421,7 @@ int CMCHandler::DeleteChild( MCELEM* parmce, MCELEM* chilmce )
 		MCELEM* chkmce;
 		chkmce = parmce->childmc + cno;
 
-		if( chkmce != chilmce ){
+		if((chkmce->id > 0) && (chkmce->id != chilmce->id)){
 			*(newchild + setno2) = *chkmce;
 			setno2++;
 		}
@@ -427,19 +433,22 @@ int CMCHandler::DeleteChild( MCELEM* parmce, MCELEM* chilmce )
 	}
 
 	free( parmce->childmc );
+	parmce->childmc = nullptr;
+
 	parmce->childnum = curchildnum - 1;
 	parmce->childmc = newchild;
 
 	return 0;
 }
 
-int CMCHandler::DeleteMCElem( int srcsetno, bool reordersetnoflag)
+int CMCHandler::DeleteMCElem( int srcmotid, bool reordersetnoflag)
 {
 	int ret;
 	MCELEM* delmce;
 	MCELEM* parmce = 0;
 
-	delmce = Setno2MCElem( srcsetno, &parmce );
+	int srcsetno = MotID2Setno(srcmotid);
+	delmce = Setno2MCElem(srcsetno, &parmce);
 	if( !delmce ){
 		DbgOut( L"mchandler : DeleteMCElem : srcsetno error !!!\n" );
 		_ASSERT( 0 );
@@ -451,11 +460,10 @@ int CMCHandler::DeleteMCElem( int srcsetno, bool reordersetnoflag)
 
 
 	int delcookie;
-	delcookie = delmce->id;
+	delcookie = srcmotid;
 
 	if( parmce ){
-
-		ret = DeleteChild( parmce, delmce );
+		ret = DeleteChild(parmce, delmce);
 		if( ret ){
 			DbgOut( L"mchandler : Setno2MCElem : DeleteChild error !!!\n" );
 			_ASSERT( 0 );
@@ -482,7 +490,7 @@ int CMCHandler::DeleteMCElem( int srcsetno, bool reordersetnoflag)
 			MCELEM* chkmce;
 			chkmce = m_mcarray + mcno;
 
-			if( chkmce != delmce ){
+			if(chkmce->id != delcookie){
 				*(newmcarray + setno3) = *chkmce;
 				setno3++;
 			}
@@ -503,6 +511,7 @@ int CMCHandler::DeleteMCElem( int srcsetno, bool reordersetnoflag)
 		}
 
 		free( m_mcarray );
+		m_mcarray = nullptr;
 
 		m_mcnum--;
 		m_mcarray = newmcarray;
@@ -889,9 +898,9 @@ int CMCHandler::GetNextMotion( int srccurmotid, int srccurframe, int srceventno,
 		}
 	}
 	if( nextmce ){
-		*nextmotidptr = chkmce->id;
+		*nextmotidptr = nextmce->id;
 		*nextframeptr = 0;
-		*notfuptr = chkmce->notfu;
+		*notfuptr = nextmce->notfu;
 		*nottoidleptr = 0;
 		return 0;//!!!!!!!!!!!!!!!!!!!!!
 	}

@@ -1,6 +1,12 @@
 AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
+2026/11/15
+　モーションの削除に関する不具合を修正
+　　モーション削除後にNoNameモーションが作成される不具合を修正
+　　モーション削除後のMOAを修正
+　　モーション削除後にモーションとメニュー番号との整合性が崩れる不具合を修正
+　　
 2026/11/08
 　文言修正
 　　カメラ情報の順番を変えたり編集することにしたので、DollyHistoryという文言をDollyMemoに変更

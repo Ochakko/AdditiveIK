@@ -593,6 +593,7 @@ public:
 	int GetCurrentMotID();
 	double GetCurrentMotLeng();
 	double GetCurrentMaxFrame();//return (motleng - 1.0)
+	int GetMaxMotID();
 
 	int GetCurrentMotName(char* dstname, int dstleng);
 	bool ExistCurrentMotion();
@@ -1051,8 +1052,10 @@ public:
 
 	int AddBoneMotMark( OrgWinGUI::OWP_Timeline* owpTimeline, int curboneno, int curlineno, double startframe, double endframe, int flag );
 
-	int MotionID2Index( int motid );
-	int MotionID2CameraIndex(int motid);
+	int MotionID2Index(int motid) {
+		return MotID2ArrayIndex(motid);
+	};
+	int MotionID2CameraIndex(int motid);//ラジオボタンの番号のために使用する
 	FbxAnimLayer* GetAnimLayer( int motid );
 
 	int SetFirstFrameBonePos(HINFO* phinfo, CBone* srchipsbone = 0);
@@ -1258,6 +1261,13 @@ public:
 	double GetDecelRateOnLoop(int srcmotid, bool* existflag);
 	void SetDecelRateOnLoop(int srcmotid, double srcrate);
 	int MakeDecelRateOnLoopName(double srcrate, char* srcname, int srcleng, char* dstname, int dstleng);
+
+
+	int AddMotionOnLoadFbxFile(bool dorefreshtl,
+		int (*srcOnAddMotion)(int srcmotid, bool dorefreshtl),
+		int (*srcOnAnimMenu)(bool dorefreshflag, int selindex, int saveundoflag), 
+		void (*srcOnRenderNowLoading)());
+
 private:
 	int InitParams(int srcrefposnum);
 	int DestroyObjs();
@@ -1534,10 +1544,18 @@ private:
 		//モーフアニメがあるかもしれないのでボーンが無くても処理をする
 		//if (GetNoBoneFlag() == false) {
 			//DeleteMotion時に要素をeraseするのでid - 1が配列のインデックスになるとは限らない//2021/08/26
-			int miindex;
-			miindex = MotionID2Index(srcid);
-			if (miindex >= 0) {
-				return m_motinfo[miindex];
+			
+			if (srcid >= 0) {
+				std::unordered_map<int, MOTINFO*>::iterator itrfind;
+				itrfind = m_motinfo.find(srcid);//2026/11/14
+				if (itrfind != m_motinfo.end()) {
+					return m_motinfo[srcid];
+				}
+				else {
+					//_ASSERT(0);
+					int dbgflag1 = 1;
+					return nullptr;
+				}
 			}
 			else {
 				//_ASSERT(0);
@@ -1550,29 +1568,6 @@ private:
 		//	return 0;
 		//}
 	};
-	MOTINFO* GetMotInfoPtrByIndex(int srcindex)//by array index
-	{
-
-		//#####################
-		//for private function
-		//#####################
-
-		if ((srcindex >= 0) && (srcindex < GetMotInfoSize())) {
-			if (m_motinfo[srcindex]) {
-				return m_motinfo[srcindex];
-			}
-			else {
-				_ASSERT(0);
-				return nullptr;
-			}
-		}
-		else {
-			_ASSERT(0);
-			return nullptr;
-		}
-	};
-
-
 
 public: //accesser
 	FbxManager* GetFBXSDK(){
@@ -1931,15 +1926,10 @@ public: //accesser
 			return retmi;
 		}
 
-		int motnum = GetMotInfoSize();
-		int miindex;
-		for (miindex = 0; miindex < motnum; miindex++) {
-			if (m_motinfo[miindex]) {
-				if (strcmp(srcname, m_motinfo[miindex]->motname) == 0) {
-					retmi = *m_motinfo[miindex];
-					break;
-				}
-			}
+		//2026/11/14
+		int motid = Name2MotID(srcname);
+		if (motid > 0) {
+			retmi = GetMotInfo(motid);
 		}
 		return retmi;
 	};
@@ -1957,16 +1947,17 @@ public: //accesser
 			return retmi1;
 		}
 		else {
-			int motnum = GetMotInfoSize();
-			int miindex;
-			for (miindex = 0; miindex < motnum; miindex++) {
-				if (m_motinfo[miindex]) {
+			//2026/11/14
+			std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+			for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
+				MOTINFO* currentmi = itrmotinfo->second;
+				if (currentmi != nullptr) {
 					char motionname0[MAX_PATH] = { 0 };
 					char motionname1[MAX_PATH] = { 0 };
 					char moaname[MAX_PATH] = { 0 };
 					char rearname[MAX_PATH] = { 0 };
-					strcpy_s(motionname0, MAX_PATH, m_motinfo[miindex]->motname);
-					strcpy_s(motionname1, MAX_PATH, m_motinfo[miindex]->motname);
+					strcpy_s(motionname0, MAX_PATH, currentmi->motname);
+					strcpy_s(motionname1, MAX_PATH, currentmi->motname);
 					strcpy_s(moaname, MAX_PATH, srcname);
 
 					int motionnameleng = (int)strlen(motionname0);
@@ -1978,7 +1969,7 @@ public: //accesser
 							if ((sameleng >= 0) && (sameleng < 1024)) {
 								char* rearptr = motionname0 + moanameleng;//motionnameの後ろの部分
 								if (strncmp(rearptr, "_max", 4) == 0) {//motionnameの後ろの部分に_maxが含まれている場合
-									retmi2 = *m_motinfo[miindex];
+									retmi2 = *currentmi;
 									break;
 								}
 							}
@@ -1989,19 +1980,59 @@ public: //accesser
 		}
 		return retmi2;
 	};
+	int ArrayIndex2MotID(int srcarrayindex)
+	{
+		std::unordered_map<int, int>::iterator itrfind;
+		itrfind = m_ArrayIndex2MotID.find(srcarrayindex);
+		if (itrfind != m_ArrayIndex2MotID.end()) {
+			return m_ArrayIndex2MotID[srcarrayindex];
+		}
+		else {
+			return -1;
+		}
+	}
+	int MotID2ArrayIndex(int srcmotid)
+	{
+		std::unordered_map<int, int>::iterator itrfind;
+		itrfind = m_MotID2ArrayIndex.find(srcmotid);
+		if (itrfind != m_MotID2ArrayIndex.end()) {
+			return m_MotID2ArrayIndex[srcmotid];
+		}
+		else {
+			return -1;
+		}
+	}
+	int Name2MotID(std::string srcname)
+	{
+		std::unordered_map<std::string, int>::iterator itrfind;
+		itrfind = m_Name2MotID.find(srcname);
+		if (itrfind != m_Name2MotID.end()) {
+			return m_Name2MotID[srcname];
+		}
+		else {
+			return -1;
+		}
+	}
+
 	MOTINFO GetMotInfoByIndex(int srcindex)//by array index
 	{
-		if ((srcindex >= 0) && (srcindex < GetMotInfoSize())) {
-			if (m_motinfo[srcindex]) {
-				return *m_motinfo[srcindex];
-			}
-			else {
-				//_ASSERT(0);
-				//abort();//abortしないで　呼び出し側でmotid > 0チェックをすることにした
-				MOTINFO dummymi;
-				dummymi.Init();
-				return dummymi;
-			}
+		int motid = ArrayIndex2MotID(srcindex);
+		return GetMotInfo(motid);
+	};
+	MOTINFO GetMotInfo(int srcid){//motidは1から
+		
+		//#############################################################################################################
+		//2026/11/14
+		//m_motinfoにsrcidというキーが存在するかどうかをまず調べる
+		//存在しないキーに対してm_motinfo[key]を呼ぶと　呼んだ時点でm_motinfo[key]という実態が作成されてしまい　メンバーが増えてしまう
+		//m_motinfo[key] = valueという構文で格納先がnullにならないための仕組みだと思う
+		//キーがあるかどうかを調べるには　m_motinfo[key]の返り値チェックでは行うことが出来ない
+		//キーがあるかどうかを調べるには m_motinfo.find(key)を使用する必要がある
+		//#############################################################################################################
+
+		std::unordered_map<int, MOTINFO*>::iterator itrfind = m_motinfo.find(srcid);
+		if (itrfind != m_motinfo.end()) {
+			return *(itrfind->second);
 		}
 		else {
 			//_ASSERT(0);
@@ -2011,61 +2042,47 @@ public: //accesser
 			return dummymi;
 		}
 	};
-	MOTINFO GetMotInfo(int srcid){//motidは1から
-		//return m_motinfo[srcid - 1];
 
-		//if (GetNoBoneFlag() == false) {
-			//DeleteMotion時に要素をeraseするのでid - 1が配列のインデックスになるとは限らない//2021/08/26
-			int miindex;
-			miindex = MotionID2Index(srcid);
-			if ((miindex >= 0) && m_motinfo[miindex]) {
-				return *m_motinfo[miindex];
-			}
-			else {
-				//_ASSERT(0);
-				//abort();//abortしないで　呼び出し側でmotid > 0チェックをすることにした
-				MOTINFO dummymi;
-				dummymi.Init();
-				return dummymi;
-			}
-		//}
-		//else {
-		//	//_ASSERT(0);
-		//	//abort();//abortしないで　呼び出し側でmotid > 0チェックをすることにした
-		//	MOTINFO dummymi;
-		//	dummymi.Init();
-		//	return dummymi;
-		//}
-	};
+	MOTINFO GetFirstMotInfo()
+	{
+		int firstmotid = ArrayIndex2MotID(0);
+		if (firstmotid > 0) {
+			return GetMotInfo(firstmotid);
+		}
+		else {
+			MOTINFO dummymi;
+			dummymi.Init();
+			return dummymi;
+		}
+	}
 
 	int SetMotInfo(int srcid, MOTINFO srcmi)
 	{
-		//if (GetNoBoneFlag() == false) {
-			//DeleteMotion時に要素をeraseするのでid - 1が配列のインデックスになるとは限らない//2021/08/26
-			int miindex;
-			miindex = MotionID2Index(srcid);
-			if ((miindex >= 0) && m_motinfo[miindex]) {
-				MoveMemory(m_motinfo[miindex], &srcmi, sizeof(MOTINFO));
-				return 0;
-			}
-			else {
-				_ASSERT(0);
-				abort();
-				return 1;
-			}
-		//}
-		//else {
-		//	_ASSERT(0);
-		//	abort();//!!!!!!!!!!!!!!!!
-		//	return 1;
-		//}
+		if (srcid > 0) {
+			MoveMemory(m_motinfo[srcid], &srcmi, sizeof(MOTINFO));
+			return 0;
+		}
+		else {
+			_ASSERT(0);
+			abort();
+			return 1;
+		}
 	}
 	int SetMotInfoCurFrameByIndex(int srcindex, double srcval)
 	{
 		if ((srcindex >= 0) && (srcindex < GetMotInfoSize())) {
-			if (m_motinfo[srcindex]) {
-				m_motinfo[srcindex]->curframe = srcval;
-				return 0;
+			int motid = ArrayIndex2MotID(srcindex);
+			if (motid > 0) {
+				MOTINFO* dstmi = GetMotInfoPtr(motid);
+				if (dstmi != nullptr) {
+					dstmi->curframe = srcval;
+					return 0;
+				}
+				else {
+					_ASSERT(0);
+					abort();//!!!!!!!!!!!!!!!!
+					return 1;
+				}
 			}
 			else {
 				_ASSERT(0);
@@ -2082,9 +2099,18 @@ public: //accesser
 	int SetMotInfoFrameLengByIndex(int srcindex, double srcval)
 	{
 		if ((srcindex >= 0) && (srcindex < GetMotInfoSize())) {
-			if (m_motinfo[srcindex]) {
-				m_motinfo[srcindex]->frameleng = srcval;
-				return 0;
+			int motid = ArrayIndex2MotID(srcindex);
+			if (motid > 0) {
+				MOTINFO* dstmi = GetMotInfoPtr(motid);
+				if (dstmi != nullptr) {
+					dstmi->frameleng = srcval;
+					return 0;
+				}
+				else {
+					_ASSERT(0);
+					abort();//!!!!!!!!!!!!!!!!
+					return 1;
+				}
 			}
 			else {
 				_ASSERT(0);
@@ -2105,9 +2131,18 @@ public: //accesser
 			return 1;
 		}
 		if ((srcindex >= 0) && (srcindex < GetMotInfoSize())) {
-			if (m_motinfo[srcindex]) {
-				strcpy_s(m_motinfo[srcindex]->motname, 256, srcname);
-				return 0;
+			int motid = ArrayIndex2MotID(srcindex);
+			if (motid > 0) {
+				MOTINFO* dstmi = GetMotInfoPtr(motid);
+				if (dstmi != nullptr) {
+					strcpy_s(dstmi->motname, 256, srcname);
+					return 0;
+				}
+				else {
+					_ASSERT(0);
+					abort();//!!!!!!!!!!!!!!!!
+					return 1;
+				}
 			}
 			else {
 				_ASSERT(0);
@@ -2128,9 +2163,18 @@ public: //accesser
 			return 1;
 		}
 		if ((srcindex >= 0) && (srcindex < GetMotInfoSize())) {
-			if (m_motinfo[srcindex]) {
-				strcpy_s(m_motinfo[srcindex]->engmotname, 256, srcname);
-				return 0;
+			int motid = ArrayIndex2MotID(srcindex);
+			if (motid > 0) {
+				MOTINFO* dstmi = GetMotInfoPtr(motid);
+				if (dstmi != nullptr) {
+					strcpy_s(dstmi->engmotname, 256, srcname);
+					return 0;
+				}
+				else {
+					_ASSERT(0);
+					abort();//!!!!!!!!!!!!!!!!
+					return 1;
+				}
 			}
 			else {
 				_ASSERT(0);
@@ -2160,9 +2204,18 @@ public: //accesser
 	int SetMotInfoLoopFlagByIndex(int srcindex, int srcloopflag)
 	{
 		if ((srcindex >= 0) && (srcindex < GetMotInfoSize())) {
-			if (m_motinfo[srcindex]) {
-				m_motinfo[srcindex]->loopflag = srcloopflag;
-				return 0;
+			int motid = ArrayIndex2MotID(srcindex);
+			if (motid > 0) {
+				MOTINFO* dstmi = GetMotInfoPtr(motid);
+				if (dstmi != nullptr) {
+					dstmi->loopflag = srcloopflag;
+					return 0;
+				}
+				else {
+					_ASSERT(0);
+					abort();//!!!!!!!!!!!!!!!!
+					return 1;
+				}
 			}
 			else {
 				_ASSERT(0);
@@ -2198,10 +2251,10 @@ public: //accesser
 		return 0;
 	}
 
-	//std::unordered_map<int,MOTINFO*>::iterator GetMotInfoBegin(){
+	//std::map<int,MOTINFO*>::iterator GetMotInfoBegin(){
 	//	return m_motinfo.begin();
 	//};
-	//std::unordered_map<int,MOTINFO*>::iterator GetMotInfoEnd(){
+	//std::map<int,MOTINFO*>::iterator GetMotInfoEnd(){
 	//	return m_motinfo.end();
 	//};
 
@@ -2332,11 +2385,9 @@ public: //accesser
 		//DeleteMotion時に要素をeraseするのでid - 1が配列のインデックスになるとは限らない//2021/08/26
 		MOTINFO retmi;
 		retmi.Init();
-		int miindex;
-		miindex = MotionID2Index(srcmotid);
-		if (miindex >= 0) {
-			MOTINFO* chkmi = m_motinfo[miindex];
-			if (chkmi && chkmi->cameramotion) {
+		if (srcmotid > 0) {
+			MOTINFO* chkmi = GetMotInfoPtr(srcmotid);
+			if ((chkmi != nullptr) && chkmi->cameramotion) {
 				retmi = *chkmi;
 			}
 			else {
@@ -3162,6 +3213,7 @@ public: //accesser
 
 	int CreateMotChangeHandlerIfNot();
 	int ResetMotChangeHandler();
+	//int DeleteMotionOfMOA(CMotChangeDlg* pdlg, int delmotid);
 	CMCHandler* GetMotChangeHandler() {
 		return m_mch;
 	};
@@ -4104,8 +4156,10 @@ private:
 	//int m_postikthreadsnum;//4
 	//int m_calceulthreadsnum;//4
 
-
-	std::unordered_map<int, MOTINFO*> m_motinfo;//モーションのプロパティをモーションIDから検索できるようにしたmap。
+	std::unordered_map<int, MOTINFO*> m_motinfo;//map<motid, motinfo>モーションのプロパティをモーションIDから検索できるようにしたmap。 
+	std::unordered_map<int, int> m_ArrayIndex2MotID;//map<arrayindex, motid>
+	std::unordered_map<int, int> m_MotID2ArrayIndex;//map<motid, arrayindex>
+	std::unordered_map<std::string, int> m_Name2MotID;//map<motionName, motid>
 	MOTINFO* m_curmotinfo;//m_motinfoの中の現在再生中のMOTINFOへのポインタ。
 
 	std::vector<REINFO> m_rigideleminfo;//剛体設定ファイル*.refのファイル情報のvector。

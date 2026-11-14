@@ -2678,6 +2678,8 @@ int ChaScene::MotID2SelIndex(int srcmodelindex, int srcmotid)
 	if ((srcmodelindex >= 0) && (srcmodelindex < modelindexnum)) {
 		MODELELEM modelelem = m_modelindex[srcmodelindex];
 		if (modelelem.modelptr) {
+			//return modelelem.modelptr->MotionID2Index(srcmotid);
+
 			int timelinenum = (int)modelelem.tlarray.size();
 			int tlindex;
 			for (tlindex = 0; tlindex < timelinenum; tlindex++) {

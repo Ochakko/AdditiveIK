@@ -335,6 +335,7 @@ public:
 			return 1;
 		}
 		else if ((srcmodelindex >= 0) && (srcmodelindex < m_modelindex.size())) {
+			m_modelindex[srcmodelindex].tlarray.clear();
 			m_modelindex[srcmodelindex].tlarray = srctlarray;
 			return 0;
 		}

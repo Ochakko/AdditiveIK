@@ -391,7 +391,11 @@ ChaMatrix CCameraFbx::GetCameraTransformMat(CModel* cameramodel, int cameramotid
 
 
 	MOTINFO camerami = camerabone->GetParModel()->GetMotInfo(cameramotid);
-
+	if (camerami.motid <= 0) {
+		_ASSERT(0);
+		transformmat.SetIdentity();
+		return transformmat;
+	}
 
 	if (calcbynode == false) {
 

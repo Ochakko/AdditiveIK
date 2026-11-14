@@ -3864,83 +3864,82 @@ void AnimateBoneReq(bool limitdegflag, FbxNode* pNode, FbxAnimLayer* lAnimLayer,
 			}
 
 			MOTINFO curmotinfo = curbone->GetParModel()->GetMotInfo(curmotid);
+			if (curmotinfo.motid > 0) {
+				//if (curmotid != curbone->GetParModel()->GetCameraMotionId()) {
+				if (curmotinfo.cameramotion == false) {
+					//通常モーション
 
-			//if (curmotid != curbone->GetParModel()->GetCameraMotionId()) {
-			if (curmotinfo.cameramotion == false) {
-				//通常モーション
-				
-				//if (curbone->IsSkeleton() || curbone->IsCamera() || curbone->IsNullAndChildIsCamera()) {
+					//if (curbone->IsSkeleton() || curbone->IsCamera() || curbone->IsNullAndChildIsCamera()) {
 
-				//2024/06/02
-				//Cameraアニメが存在しない場合にCameraノードのアニメを書き出すと
-				//カメラの０フレーム姿勢が原点になる
-				//カメラの０フレーム姿勢はアニメーションが無い場合のデフォルト位置としても使用しているので
-				//カメラのデフォルト位置が意図せずに初期化されてしまう
-				//よって書き出すモーションがカメラモーションでない場合には、カメラノードの姿勢を書き出さない
-				//if (curbone->IsSkeleton() && !curbone->GetENullConvertFlag()) {//2025/07/05 type not eNull
-				if (curbone->IsSkeleton()) {//2025/08/23 eNullのモーションを書き出すことに　FantasyAnimalでテストしてOK. 関連：GetWorldMat(), CalcFbxLocalMatrix(), m_writeFbxState
-					g_writeFbxState = WRITEFBX_TRA;
-					WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
-					WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
-					WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+					//2024/06/02
+					//Cameraアニメが存在しない場合にCameraノードのアニメを書き出すと
+					//カメラの０フレーム姿勢が原点になる
+					//カメラの０フレーム姿勢はアニメーションが無い場合のデフォルト位置としても使用しているので
+					//カメラのデフォルト位置が意図せずに初期化されてしまう
+					//よって書き出すモーションがカメラモーションでない場合には、カメラノードの姿勢を書き出さない
+					//if (curbone->IsSkeleton() && !curbone->GetENullConvertFlag()) {//2025/07/05 type not eNull
+					if (curbone->IsSkeleton()) {//2025/08/23 eNullのモーションを書き出すことに　FantasyAnimalでテストしてOK. 関連：GetWorldMat(), CalcFbxLocalMatrix(), m_writeFbxState
+						g_writeFbxState = WRITEFBX_TRA;
+						WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
+						WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
+						WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
 
-					g_writeFbxState = WRITEFBX_ROT;
-					WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
-					WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
-					WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+						g_writeFbxState = WRITEFBX_ROT;
+						WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
+						WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
+						WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
 
-					g_writeFbxState = WRITEFBX_SCL;
-					WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
-					WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
-					WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+						g_writeFbxState = WRITEFBX_SCL;
+						WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
+						WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
+						WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+					}
 				}
-			}
-			else {
-				//カメラモーション
+				else {
+					//カメラモーション
 
-				//MOTINFO camerami = curbone->GetParModel()->GetMotInfo(curmotid);
+					//MOTINFO camerami = curbone->GetParModel()->GetMotInfo(curmotid);
 
-				//if (curbone->HasMotionCurve(curmotid) && 
-				//	(curbone->IsCamera() || curbone->IsNull())) {
-				//if (curbone->IsCamera() || (curbone->IsNull() && (strcmp(curbone->GetBoneName(), camerami.motname) == 0))) {
-				//if (curbone->IsCamera() || curbone->IsNullAndChildIsCamera()) {
+					//if (curbone->HasMotionCurve(curmotid) && 
+					//	(curbone->IsCamera() || curbone->IsNull())) {
+					//if (curbone->IsCamera() || (curbone->IsNull() && (strcmp(curbone->GetBoneName(), camerami.motname) == 0))) {
+					//if (curbone->IsCamera() || curbone->IsNullAndChildIsCamera()) {
 
-				//2024/06/10
-				//処理中のカメラモーションに関係のあるカメラとeNullだけを書き出す
-				//IsCamera()&&ボーンの名前がモーション名と一致した場合にtrue　|| IsNullAndChildIsCamera()&&子供ボーンの名前がモーション名と一致した場合
-				if (curbone->IsConcernedCamera(motionname) || curbone->IsConcernedNullAndChildIsCamera(motionname)) {
-					g_writeFbxState = WRITEFBX_TRA;
-					WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
-					WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
-					WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+					//2024/06/10
+					//処理中のカメラモーションに関係のあるカメラとeNullだけを書き出す
+					//IsCamera()&&ボーンの名前がモーション名と一致した場合にtrue　|| IsNullAndChildIsCamera()&&子供ボーンの名前がモーション名と一致した場合
+					if (curbone->IsConcernedCamera(motionname) || curbone->IsConcernedNullAndChildIsCamera(motionname)) {
+						g_writeFbxState = WRITEFBX_TRA;
+						WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
+						WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
+						WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
 
-					g_writeFbxState = WRITEFBX_ROT;
-					WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
-					WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
-					WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+						g_writeFbxState = WRITEFBX_ROT;
+						WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
+						WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
+						WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
 
-					g_writeFbxState = WRITEFBX_SCL;
-					WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
-					WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
-					WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+						g_writeFbxState = WRITEFBX_SCL;
+						WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
+						WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
+						WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+					}
 				}
+				//if (curbone->IsSkeleton() || 
+				//	(curbone->IsCamera() && curbone->GetParModel() && (curmotid == curbone->GetParModel()->GetCameraMotionId())) //2023/06/05
+				//	) {
+				//	//カメラモーション以外でカメラの姿勢を書き出すと　カメラ設定ありかつカメラアニメ無しのfbxにおいて変になる　
+				//	WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
+				//	WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
+				//	WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+				//	WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
+				//	WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
+				//	WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+				//	WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
+				//	WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
+				//	WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
+				//}
 			}
-
-
-			//if (curbone->IsSkeleton() || 
-			//	(curbone->IsCamera() && curbone->GetParModel() && (curmotid == curbone->GetParModel()->GetCameraMotionId())) //2023/06/05
-			//	) {
-			//	//カメラモーション以外でカメラの姿勢を書き出すと　カメラ設定ありかつカメラアニメ無しのfbxにおいて変になる　
-			//	WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
-			//	WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
-			//	WriteFBXAnimTra(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
-			//	WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
-			//	WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
-			//	WriteFBXAnimRot(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
-			//	WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_X);
-			//	WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Y);
-			//	WriteFBXAnimScale(limitdegflag, &fbxbone, lAnimLayer, curmotid, maxframe, AXIS_Z);
-			//}
 		}
 	}
 

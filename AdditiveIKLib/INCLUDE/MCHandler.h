@@ -21,7 +21,7 @@ public:
 
 	int AddChild( int parentsetno, int srccookie, int srcalways, int srcframeno1, int srcframeno2, int srceventno1, int srcnotfu, int srcnottoidle );
 	int SetMCElem( int srcsetno, int srccookie, int srcalways, int srcframeno1, int srcframeno2, int srceventno1, int srcnotfu, int srcidling, int srcnottoidle );
-	int DeleteMCElem( int srcsetno, bool reordersetnoflag );
+	int DeleteMCElem( int srcmotid, bool reordersetnoflag );
 
 	int DestroyObjs();
 

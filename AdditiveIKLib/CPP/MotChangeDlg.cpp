@@ -1363,8 +1363,8 @@ int CMotChangeDlg::DestroyMCElem( int delcookie )
 	}else{
 
 		int delsetno;
-		delsetno = mch->MotID2Setno( delcookie );
-		if( delsetno < 0 ){
+		delsetno = mch->MotID2Setno(delcookie);
+		if(delsetno < 0){
 			_ASSERT( 0 );
 			return 0;//!!!!!!!!!!!!!
 		}

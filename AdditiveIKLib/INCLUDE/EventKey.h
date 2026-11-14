@@ -13,11 +13,11 @@ public:
 	int DestroyObjs();
 
 	int AddEKey( EKEY srcek );
-	int DelEKeyByIndex( int srcindex );
+	int DelEKeyByIndex(int srcindex);
 
-	int GetEventNo( int srckey, int srccnt );
+	int GetEventNo(int srckey, int srccnt);
 
-	int CheckSameKey( int srckey, int* indexptr );
+	int CheckSameKey(int srckey, int* indexptr);
 
 public:
 	int GetKeyNum() {

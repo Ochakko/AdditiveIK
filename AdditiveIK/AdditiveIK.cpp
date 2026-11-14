@@ -1,5 +1,4 @@
 ﻿#include "stdafx.h"
-#include "stdafx.h"
 
 #include "useatl.h"
 
@@ -55,6 +54,7 @@
 #include <FogParamsFile.h>
 #include <DofParamsFile.h>
 #include <PostureChildFile.h>
+#include <MAFile.h>
 #include "IniFile.h"
 
 
@@ -102,7 +102,6 @@
 #include <EventKey.h>
 #include <EventPad.h>
 #include <MCHandler.h>
-
 
 #include <math.h>
 #include <stdio.h>
@@ -2572,7 +2571,7 @@ static int OpenGcoFile();
 static int OpenGrassFile(WCHAR* grassfilepath);
 static int OpenMNLFile();
 
-int OnDelMotion(int delindex, bool ondelbutton = false);
+int (OnDelMotion)(int delindex, bool ondelbutton = false);
 int OnAddMotion(int srcmotid, bool dorefreshtl);
 
 static int StartBt(CModel* curmodel, BOOL isfirstmodel, int flag, int btcntzero);
@@ -2712,6 +2711,7 @@ static int OnImpMenu(int selindex);
 static int OnDelModel(int delindex, bool ondelbutton = false);
 static int OnDispModel(int dispindex);
 static int OnDelAllModel();
+static int DeleteMotionOfMOA(int delmotid);
 static int refreshModelPanel();
 //static int refreshMotionPanel();
 static int RenderSelectMark(myRenderer::RenderingEngine* re, RenderContext* pRenderContext, int renderflag);
@@ -6528,19 +6528,20 @@ void OnRenderNowLoading()
 	COLOR_MENUBAR	29	メニューバーの背景色。
 	 */
 
-
-	HDC hdc;
-	RECT rect;
-	HBRUSH brush;
-	hdc = ::GetDC(s_3dwnd);
-	::GetClientRect(s_3dwnd, &rect);
-	brush = CreateSolidBrush(BLACK_BRUSH);
-	//brush = CreateSolidBrush(RGB(64, 128, 256));
-	//brush = ::GetSysColorBrush(COLOR_HIGHLIGHT);//黒と青でちらくつ
-	//brush = ::GetSysColorBrush(COLOR_HIGHLIGHT);
-	::FillRect(hdc, &rect, brush);
-	::DeleteObject(brush);
-	::ReleaseDC(s_3dwnd, hdc);
+	if (s_nowloading && s_3dwnd) {
+		HDC hdc;
+		RECT rect;
+		HBRUSH brush;
+		hdc = ::GetDC(s_3dwnd);
+		::GetClientRect(s_3dwnd, &rect);
+		brush = CreateSolidBrush(BLACK_BRUSH);
+		//brush = CreateSolidBrush(RGB(64, 128, 256));
+		//brush = ::GetSysColorBrush(COLOR_HIGHLIGHT);//黒と青でちらくつ
+		//brush = ::GetSysColorBrush(COLOR_HIGHLIGHT);
+		::FillRect(hdc, &rect, brush);
+		::DeleteObject(brush);
+		::ReleaseDC(s_3dwnd, hdc);
+	}
 
 	return;
 
@@ -11110,7 +11111,7 @@ CModel* OpenFBXFile(bool callfromcha, bool dorefreshtl, int skipdefref, int init
 	//OnAnimMenuでCreateRigidElemを呼ぶ前に、default_ref.refを読む
 	if (skipdefref == 1) {//プロジェクトファイルから呼ばれて、かつ、default_ref.refが存在する場合
 		if (GetCurrentModel()->GetMotInfoSize() > 0) {
-			MOTINFO firstmi = GetCurrentModel()->GetMotInfo(1);
+			MOTINFO firstmi = GetCurrentModel()->GetFirstMotInfo();
 			if (firstmi.motid > 0) {
 				GetCurrentModel()->SetCurrentMotion(firstmi.motid);
 
@@ -11152,54 +11153,10 @@ CModel* OpenFBXFile(bool callfromcha, bool dorefreshtl, int skipdefref, int init
 
 	//::MessageBox(g_mainhwnd, L"check 3", L"check!!!", MB_OK);
 
-
-		//if (inittimelineflag == 1)//inittimelineflag は 最後のキャラの時に１
-	{
-		int lastmotid = -1;
-		int motnum = GetCurrentModel()->GetMotInfoSize();
-		if (motnum > 0) {
-			int motindex;
-			for (motindex = 0; motindex < motnum; motindex++) {
-
-				//WCHAR strchk[256] = { 0L };
-				//swprintf_s(strchk, 256, L"check 3 : %d / %d", motno, motnum);
-				//::MessageBox(g_mainhwnd, strchk, L"check!!!", MB_OK);
-
-				//MOTINFO curmi = GetCurrentModel()->GetMotInfo(motno + 1);
-				MOTINFO curmi = GetCurrentModel()->GetMotInfoByIndex(motindex);//2024/06/27
-				if (curmi.motid > 0) {
-					lastmotid = curmi.motid;
-					GetCurrentModel()->SetCurrentMotion(lastmotid);
-					//OnAddMotion(curmi->motid, (motno == 0));
-					// 
-					//Main.cppのOnAddMotion()は　メニューの追加のみ
-					//
-					OnAddMotion(curmi.motid, (motindex == (motnum - 1)));//最後のモーション!!!!!! 2021/08/19
-
-					if (s_nowloading && s_3dwnd) {
-						OnRenderNowLoading();
-					}
-
-				}
-			}
-
-
-			//2024/06/09
-			//ファイルを開いた直後には、ボーンモーション編集可能なモーションを選択しておく
-			//カメラアニメしか無い場合は次の処理はしない
-			bool cameraanimflag = false;
-			MOTINFO firstvalidmi = GetCurrentModel()->GetFirstValidMotInfo(cameraanimflag);
-			if (firstvalidmi.motid > 0) {
-				int selindex = g_chascene->MotID2SelIndex(g_chascene->FindModelIndex(GetCurrentModel()), firstvalidmi.motid);
-				if (selindex >= 0) {
-					OnAnimMenu(dorefreshtl, selindex);
-				}
-			}
-
-		}
-		//GetCurrentModel()->SetCurrentMotion(lastmotid);
+	if (GetCurrentModel() != nullptr) {
+		//2026/11/14 CModelで実行
+		GetCurrentModel()->AddMotionOnLoadFbxFile(dorefreshtl, OnAddMotion, OnAnimMenu, OnRenderNowLoading);
 	}
-	//}
 
 //::MessageBox(g_mainhwnd, L"check 4", L"check!!!", MB_OK);
 
@@ -13254,6 +13211,7 @@ int OnAnimMenu(bool dorefreshflag, int selindex, int saveundoflag)
 	DispMotionPanel();
 	DispCameraPanel();
 
+
 	SetMainWindowTitle();
 
 
@@ -13820,6 +13778,21 @@ int OnImpMenu(int selindex)
 	return 0;
 }
 
+int DeleteMotionOfMOA(int delmotid)
+{
+	CModel* currentmodel = GetCurrentModel();
+	if (currentmodel == nullptr) {
+		return 0;
+	}
+	
+	//currentmodel->DeleteMotionOfMOA(&s_motchangedlg, delmotid);
+
+	bool savevisible = s_motchangedlg.GetVisible();
+	s_motchangedlg.InitMC();
+	ShowMOAWnd(savevisible);
+
+	return 0;
+}
 int OnDelMotion(int delmenuindex, bool ondelbutton)//default : ondelbutton = false
 {
 	//if (s_underdelmotion == true) {
@@ -13853,6 +13826,10 @@ int OnDelMotion(int delmenuindex, bool ondelbutton)//default : ondelbutton = fal
 	//	//s_underdelmotion = false;
 	//	return 1;
 	//}
+	
+	//2026/11/14 モーションを削除した場合は　モーションアクセラレータを作成し直し
+	DeleteMotionOfMOA(delmotid);
+
 	SetCameraModel();
 
 
@@ -13867,17 +13844,42 @@ int OnDelMotion(int delmenuindex, bool ondelbutton)//default : ondelbutton = fal
 	//		settlcount++;
 	//	}
 	//}
-	int tlno;
-	//for (tlno = delmenuindex; tlno < (tlnum - 1); tlno++) {
-	//	s_tlarray[tlno] = s_tlarray[tlno + 1];
-	//}
-	std::vector<TLELEM>::iterator itrtl = s_tlarray.begin();
-	for (tlno = 0; tlno < delmenuindex; tlno++) {
-		itrtl++;
-	}
-	s_tlarray.erase(itrtl);
-	//s_tlarray.pop_back();
 
+
+	//int tlno;
+	////for (tlno = delmenuindex; tlno < (tlnum - 1); tlno++) {
+	////	s_tlarray[tlno] = s_tlarray[tlno + 1];
+	////}
+	//std::vector<TLELEM>::iterator itrtl = s_tlarray.begin();
+	//for (tlno = 0; tlno < delmenuindex; tlno++) {
+	//	itrtl++;
+	//}
+	//s_tlarray.erase(itrtl);
+	////s_tlarray.pop_back();
+
+	std::vector<TLELEM> newtl;
+
+	int tlindex = 0;
+	std::vector<TLELEM>::iterator itrtl;
+	for (itrtl = s_tlarray.begin(); itrtl != s_tlarray.end(); itrtl++) {
+		TLELEM chktl = *itrtl;
+		if (tlindex != delmenuindex) {
+			newtl.push_back(chktl);
+		}
+		else {
+			int dbgflag1 = 1;
+		}
+		tlindex++;
+	}
+	s_tlarray.clear();
+	int setno2 = 0;
+	std::vector<TLELEM>::iterator itrtl2;
+	for (itrtl2 = newtl.begin(); itrtl2 != newtl.end(); itrtl2++) {
+		TLELEM chktl = *itrtl2;
+		chktl.menuindex = setno2;//2026/11/14
+		s_tlarray.push_back(chktl);
+		setno2++;
+	}
 
 	//2022/09/13
 	int currentmodelindex = g_chascene->FindModelIndex(GetCurrentModel());
@@ -13885,16 +13887,17 @@ int OnDelMotion(int delmenuindex, bool ondelbutton)//default : ondelbutton = fal
 		g_chascene->SetTimelineArray(currentmodelindex, s_tlarray);
 	}
 
-
 	int newtlnum = (int)s_tlarray.size();
 	if (newtlnum == 0) {
 		AddMotion(L"forempty", 100.0);
 	}
-	OnAnimMenu(true, 0);
+
+	int saveundoflag = 0;
+	OnAnimMenu(true, 0, saveundoflag);
 
 	DispMotionPanel();
 	DispCameraPanel();
-
+	
 	//s_underdelmotion = false;
 
 	return 0;
@@ -17732,7 +17735,7 @@ int CreateCameraPanel()
 		if (g_chacamera.GetCameraAnimModel() != nullptr) {
 			int delmenuindex = 0;
 			for (delmenuindex = 0; delmenuindex < g_chacamera.GetCameraAnimModel()->GetCameraMotInfoSize(); delmenuindex++) {
-				if (s_camerapanel.delbutton[delmenuindex]) {
+				if ((s_camerapanel.delbutton.size() > delmenuindex) && (s_camerapanel.delbutton[delmenuindex] != nullptr)) {
 					s_camerapanel.delbutton[delmenuindex]->setButtonListener([delmenuindex]() {
 						if ((s_underdelmodel == false) && (s_opedelmodelcnt < 0) && //Model削除と同時は禁止
 							!s_underdelmotion && g_chacamera.GetCameraAnimModel() && (g_chacamera.GetCameraAnimModel()->GetCameraMotInfoSize() >= 2)) {//全部消すときはメインメニューから
@@ -17740,9 +17743,9 @@ int CreateCameraPanel()
 							MOTINFO camerami = g_chacamera.GetCameraAnimModel()->GetCameraMotInfoByCameraIndex(delmenuindex);
 							if (camerami.motid > 0) {
 								int delmotid = camerami.motid;
-								int deleteindex = g_chacamera.GetCameraAnimModel()->MotionID2Index(delmotid);
-								if (deleteindex >= 0) {
-									s_opedelmotioncnt = deleteindex;
+								if (delmotid > 0) {
+									//s_opedelmotioncnt = deleteindex;
+									s_opedelmotioncnt = delmotid;//2026/11/14
 									s_underdelmotion = true;
 									Sleep(100);//ボタン連打でメニューのモーション数が実際より減ることがあったので
 								}
@@ -19405,6 +19408,20 @@ int LoadEnvFiles(WCHAR* projdir, WCHAR* projname)
 	}
 	WCHAR envdir[MAX_PATH] = { 0L };
 	swprintf_s(envdir, MAX_PATH, L"%s\\%s\\%s\\", projdir, projname, s_envFolder);
+
+
+	//ドリーファイルのコピー先としても使うので　この時点でenvフォルダを作っておく
+	DWORD fattr;
+	fattr = GetFileAttributes(envdir);
+	if ((fattr == -1) || ((fattr & FILE_ATTRIBUTE_DIRECTORY) == 0)) {
+		int bret;
+		bret = CreateDirectory(envdir, NULL);
+		if (bret == 0) {
+			::MessageBox(NULL, L"ディレクトリの作成に失敗しました。\n書き込み禁止ディレクトリの可能性があります。\n保存場所を変えて再試行してみてください。", L"エラー", MB_OK);
+			_ASSERT(0);
+			return 1;
+		}
+	}
 
 	LoadIniFile(envdir);
 	LoadChooseColor(envdir);
@@ -48904,11 +48921,16 @@ CBone* GetEditTargetOpeBone(int* pmotid, int* pframeleng)
 			graphmotid = g_chacamera.GetCameraAnimModel()->GetCameraMotionId();
 			if (graphmotid > 0) {
 				MOTINFO camerami = g_chacamera.GetCameraAnimModel()->GetMotInfo(graphmotid);
-				frameleng = IntTime(camerami.frameleng);
-				CAMERANODE* cnptr = g_chacamera.GetCameraAnimModel()->GetCAMERANODE(graphmotid);
-				if (cnptr && cnptr->pbone) {
-					opebone = cnptr->pbone->GetParent(false);
-					_ASSERT(opebone->IsNullAndChildIsCamera());
+				if (camerami.motid > 0) {
+					frameleng = IntTime(camerami.frameleng);
+					CAMERANODE* cnptr = g_chacamera.GetCameraAnimModel()->GetCAMERANODE(graphmotid);
+					if (cnptr && cnptr->pbone) {
+						opebone = cnptr->pbone->GetParent(false);
+						_ASSERT(opebone->IsNullAndChildIsCamera());
+					}
+					else {
+						opebone = nullptr;
+					}
 				}
 				else {
 					opebone = nullptr;

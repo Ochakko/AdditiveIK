@@ -308,7 +308,7 @@ int ChaCalcFunc::GetBefNextMP(CBone* srcbone, int srcmotid, double srcframe, CMo
 
 		if ((srcmotid >= 1) && (srcmotid <= MAXMOTIONNUM)) {
 			CMotionPoint* chkcache = srcbone->GetMPCache(srcmotid);//2023/10/27 引数としてはsrcmotid　内部で[srcmotid - 1]でデータ参照
-			if (chkcache &&
+			if (chkcache && 
 				(chkcache->GetUseFlag() == 1) &&
 				//((m_cachebefmp[srcmotid - 1])->GetFrame() <= (srcframe + 0.0001))) {
 				(chkcache->GetFrame() <= ((double)curframeindex + 0.0001))) {//2022/12/26
