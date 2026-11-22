@@ -60,7 +60,7 @@ private:
 	std::vector<MODELELEM> m_modelindex;
 	WCHAR m_newdirname[MAX_PATH];
 
-	std::unordered_map<int, MOTINFO*> m_motinfo;
+	std::map<int, MOTINFO*> m_motinfo;
 	WCHAR m_wloaddir[MAX_PATH];
 	char m_mloaddir[MAX_PATH];
 

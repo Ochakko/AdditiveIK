@@ -2678,16 +2678,27 @@ int ChaScene::MotID2SelIndex(int srcmodelindex, int srcmotid)
 	if ((srcmodelindex >= 0) && (srcmodelindex < modelindexnum)) {
 		MODELELEM modelelem = m_modelindex[srcmodelindex];
 		if (modelelem.modelptr) {
-			//return modelelem.modelptr->MotionID2Index(srcmotid);
+			int result1 = modelelem.modelptr->MotionID2Index(srcmotid);
 
-			int timelinenum = (int)modelelem.tlarray.size();
-			int tlindex;
-			for (tlindex = 0; tlindex < timelinenum; tlindex++) {
-				TLELEM tlelem = modelelem.tlarray[tlindex];
-				if (tlelem.motionid == srcmotid) {
-					return tlelem.menuindex;//!!!!!!!!!!!!!!!!
-				}
-			}
+			//2026/11/22 並び順番の一致を確認
+			//int result2 = -1;
+			//int timelinenum = (int)modelelem.tlarray.size();
+			//int tlindex;
+			//for (tlindex = 0; tlindex < timelinenum; tlindex++) {
+			//	TLELEM tlelem = modelelem.tlarray[tlindex];
+			//	if (tlelem.motionid == srcmotid) {
+			//		//return tlelem.menuindex;//!!!!!!!!!!!!!!!!
+			//		result2 = tlelem.menuindex;
+			//	}
+			//}
+			//if (result1 != result2) {
+			//	int dbgflag1 = 1;
+			//}
+			//else {
+			//	int dbgflag2 = 1;
+			//}
+
+			return result1;
 		}
 		else {
 			return -1;

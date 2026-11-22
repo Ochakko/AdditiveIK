@@ -907,7 +907,7 @@ int CModel::DestroyFBXSDK()
 
 int CModel::DestroyAllMotionInfo()
 {
-	unordered_map<int, MOTINFO*>::iterator itrmi;
+	map<int, MOTINFO*>::iterator itrmi;
 	for( itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++ ){
 		MOTINFO* miptr = itrmi->second;
 		if( miptr ){
@@ -1080,7 +1080,7 @@ int CModel::AddMotionOnLoadFbxFile(bool dorefreshtl,
 	{
 		int addcount = 0;
 		int lastmotid = -1;
-		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+		std::map<int, MOTINFO*>::iterator itrmotinfo;
 		for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end();) {//){ itrmotinfo++) {
 			MOTINFO* currentmi = itrmotinfo->second;
 			if (currentmi && (currentmi->motid > 0)) {
@@ -1104,7 +1104,7 @@ int CModel::AddMotionOnLoadFbxFile(bool dorefreshtl,
 	{
 		int addcount = 0;
 		int lastmotid = -1;
-		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+		std::map<int, MOTINFO*>::iterator itrmotinfo;
 		for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end();) {//){ itrmotinfo++) {
 			MOTINFO* currentmi = itrmotinfo->second;
 			if (currentmi && (currentmi->motid > 0)) {
@@ -2913,7 +2913,7 @@ int CModel::UpdateMatrix(bool limitdegflag,
 
 	int chkcnt = 0;
 	int motionorder = -1;
-	std::unordered_map<int, MOTINFO*>::iterator itrmi;
+	std::map<int, MOTINFO*>::iterator itrmi;
 	for( itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++ ){
 		MOTINFO* chkmi = itrmi->second;
 		if( chkmi ){
@@ -3950,7 +3950,7 @@ int CModel::FillTimeLine(OrgWinGUI::OWP_Timeline& timeline, unordered_map<int, i
 int CModel::GetMaxMotID()
 {
 	int maxmotid = 0;
-	std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+	std::map<int, MOTINFO*>::iterator itrmotinfo;
 	for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
 		int chkmotid = itrmotinfo->first;
 		if (chkmotid > maxmotid) {
@@ -4117,7 +4117,7 @@ int CModel::AddMotion(const char* srcname, const WCHAR* wfilename, double srclen
 int CModel::BackUpLoopFlag()
 {
 	//2026/11/14
-	std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+	std::map<int, MOTINFO*>::iterator itrmotinfo;
 	for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
 		MOTINFO* currentmi = itrmotinfo->second;
 		if (currentmi) {
@@ -4130,7 +4130,7 @@ int CModel::BackUpLoopFlag()
 int CModel::RestoreLoopFlag()
 {
 	//2026/11/14
-	std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+	std::map<int, MOTINFO*>::iterator itrmotinfo;
 	for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
 		MOTINFO* currentmi = itrmotinfo->second;
 		if (currentmi) {
@@ -4412,11 +4412,11 @@ int CModel::DeleteMotion( int motid )
 		//	free(delmi);
 		//}
 
-		std::unordered_map<int, MOTINFO*> tmpmimap;
+		std::map<int, MOTINFO*> tmpmimap;
 		tmpmimap.clear();
 
 		//2026/11/14
-		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+		std::map<int, MOTINFO*>::iterator itrmotinfo;
 		for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
 			MOTINFO* currentmi = itrmotinfo->second;
 			if ((currentmi != nullptr) && (currentmi->motid > 0) && (currentmi->motid != motid)) {
@@ -4431,7 +4431,7 @@ int CModel::DeleteMotion( int motid )
 
 		//2026/11/14
 		int setcount = 0;
-		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo2;
+		std::map<int, MOTINFO*>::iterator itrmotinfo2;
 		for (itrmotinfo2 = tmpmimap.begin(); itrmotinfo2 != tmpmimap.end(); itrmotinfo2++) {
 			MOTINFO* currentmi = itrmotinfo2->second;
 			if ((currentmi != nullptr) && (currentmi->motid > 0)) {
@@ -5370,7 +5370,7 @@ int CModel::MakeEnglishName()
 		}
 	}
 
-	std::unordered_map<int, MOTINFO*>::iterator itrmi;
+	std::map<int, MOTINFO*>::iterator itrmi;
 	for( itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++ ){
 		MOTINFO* curmi = itrmi->second;
 		if( curmi ){
@@ -7689,7 +7689,7 @@ int CModel::MotionID2CameraIndex(int motid)
 	int retindex = -1;
 
 	int chkcnt = 0;
-	std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+	std::map<int, MOTINFO*>::iterator itrmotinfo;
 	for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
 		MOTINFO* curmi = itrmotinfo->second;
 		if (curmi && curmi->cameramotion) {
@@ -8089,7 +8089,7 @@ int CModel::CreateFBXAnim( FbxScene* pScene, FbxNode* prootnode, BOOL motioncach
 	//ボーンモーション読込ループでカメラアニメを読み込むと
 	//ボーンモーションでカメラノードの姿勢が上書きされることがあるので
 	//ループを抜けてからまとめて読み込む
-	std::unordered_map<int, MOTINFO*>::iterator itrmi;
+	std::map<int, MOTINFO*>::iterator itrmi;
 	for (itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++) {
 		MOTINFO* miptr = itrmi->second;
 		if (miptr && miptr->cameramotion) {
@@ -11199,7 +11199,7 @@ MOTINFO* CModel::GetRgdMorphInfo()
 
 	int motionnum = (int)m_motinfo.size();
 	if( m_rgdmorphid < motionnum ){
-		std::unordered_map<int,MOTINFO*>::iterator itrmi;
+		std::map<int,MOTINFO*>::iterator itrmi;
 		itrmi = m_motinfo.begin();
 		int infcnt;
 		for( infcnt = 0; infcnt < m_rgdmorphid; infcnt++ ){
@@ -25450,7 +25450,7 @@ int CModel::CreateMotChangeHandlerIfNot()
 
 		//trunkを作成する
 		//2026/11/14
-		std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+		std::map<int, MOTINFO*>::iterator itrmotinfo;
 		for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
 			MOTINFO* pcurrentmi = itrmotinfo->second;
 			if (pcurrentmi && (pcurrentmi->motid > 0)) {

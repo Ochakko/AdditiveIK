@@ -1546,10 +1546,11 @@ private:
 			//DeleteMotion時に要素をeraseするのでid - 1が配列のインデックスになるとは限らない//2021/08/26
 			
 			if (srcid >= 0) {
-				std::unordered_map<int, MOTINFO*>::iterator itrfind;
+				std::map<int, MOTINFO*>::iterator itrfind;
 				itrfind = m_motinfo.find(srcid);//2026/11/14
 				if (itrfind != m_motinfo.end()) {
-					return m_motinfo[srcid];
+					//return m_motinfo[srcid];
+					return itrfind->second;
 				}
 				else {
 					//_ASSERT(0);
@@ -1948,7 +1949,7 @@ public: //accesser
 		}
 		else {
 			//2026/11/14
-			std::unordered_map<int, MOTINFO*>::iterator itrmotinfo;
+			std::map<int, MOTINFO*>::iterator itrmotinfo;
 			for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end(); itrmotinfo++) {
 				MOTINFO* currentmi = itrmotinfo->second;
 				if (currentmi != nullptr) {
@@ -1982,10 +1983,11 @@ public: //accesser
 	};
 	int ArrayIndex2MotID(int srcarrayindex)
 	{
-		std::unordered_map<int, int>::iterator itrfind;
+		std::map<int, int>::iterator itrfind;
 		itrfind = m_ArrayIndex2MotID.find(srcarrayindex);
 		if (itrfind != m_ArrayIndex2MotID.end()) {
-			return m_ArrayIndex2MotID[srcarrayindex];
+			//return m_ArrayIndex2MotID[srcarrayindex];
+			return itrfind->second;
 		}
 		else {
 			return -1;
@@ -1993,10 +1995,11 @@ public: //accesser
 	}
 	int MotID2ArrayIndex(int srcmotid)
 	{
-		std::unordered_map<int, int>::iterator itrfind;
+		std::map<int, int>::iterator itrfind;
 		itrfind = m_MotID2ArrayIndex.find(srcmotid);
 		if (itrfind != m_MotID2ArrayIndex.end()) {
-			return m_MotID2ArrayIndex[srcmotid];
+			//return m_MotID2ArrayIndex[srcmotid];
+			return itrfind->second;
 		}
 		else {
 			return -1;
@@ -2004,10 +2007,11 @@ public: //accesser
 	}
 	int Name2MotID(std::string srcname)
 	{
-		std::unordered_map<std::string, int>::iterator itrfind;
+		std::map<std::string, int>::iterator itrfind;
 		itrfind = m_Name2MotID.find(srcname);
 		if (itrfind != m_Name2MotID.end()) {
-			return m_Name2MotID[srcname];
+			//return m_Name2MotID[srcname];
+			return itrfind->second;
 		}
 		else {
 			return -1;
@@ -2030,7 +2034,7 @@ public: //accesser
 		//キーがあるかどうかを調べるには m_motinfo.find(key)を使用する必要がある
 		//#############################################################################################################
 
-		std::unordered_map<int, MOTINFO*>::iterator itrfind = m_motinfo.find(srcid);
+		std::map<int, MOTINFO*>::iterator itrfind = m_motinfo.find(srcid);
 		if (itrfind != m_motinfo.end()) {
 			return *(itrfind->second);
 		}
@@ -2240,7 +2244,7 @@ public: //accesser
 		//		currentmi->loopflag = srcloopflag;
 		//	}
 		//}
-		std::unordered_map<int, MOTINFO*>::iterator itrmi;
+		std::map<int, MOTINFO*>::iterator itrmi;
 		for (itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++) {
 			MOTINFO* miptr = itrmi->second;
 			if (miptr) {
@@ -2288,7 +2292,7 @@ public: //accesser
 		//if (GetNoBoneFlag() == false) {
 			MOTINFO retmi;
 			retmi.Init();
-			std::unordered_map<int, MOTINFO*>::iterator itrmi;
+			std::map<int, MOTINFO*>::iterator itrmi;
 			for (itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++) {
 				MOTINFO* curmi = itrmi->second;
 				if (!cameraanimflag && !curmi->cameramotion) {
@@ -2334,7 +2338,7 @@ public: //accesser
 	};
 	int GetCameraMotInfoSize() {
 		int retsize = 0;
-		std::unordered_map<int, MOTINFO*>::iterator itrmi;
+		std::map<int, MOTINFO*>::iterator itrmi;
 		for (itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++) {
 			MOTINFO* chkmi = itrmi->second;
 			if (chkmi && chkmi->cameramotion) {
@@ -2347,7 +2351,7 @@ public: //accesser
 		MOTINFO retmi;
 		retmi.Init();
 		int count = 0;
-		std::unordered_map<int, MOTINFO*>::iterator itrmi;
+		std::map<int, MOTINFO*>::iterator itrmi;
 		for (itrmi = m_motinfo.begin(); itrmi != m_motinfo.end(); itrmi++) {
 			MOTINFO* chkmi = itrmi->second;
 			if (chkmi && chkmi->cameramotion) {
@@ -4156,10 +4160,18 @@ private:
 	//int m_postikthreadsnum;//4
 	//int m_calceulthreadsnum;//4
 
-	std::unordered_map<int, MOTINFO*> m_motinfo;//map<motid, motinfo>モーションのプロパティをモーションIDから検索できるようにしたmap。 
-	std::unordered_map<int, int> m_ArrayIndex2MotID;//map<arrayindex, motid>
-	std::unordered_map<int, int> m_MotID2ArrayIndex;//map<motid, arrayindex>
-	std::unordered_map<std::string, int> m_Name2MotID;//map<motionName, motid>
+	//##################################################################################
+	//2026/11/22 当たり前だが　mapの並び順番を用いて検索する機能がある場合には　unorderedは使えない
+	//##################################################################################
+	//std::unordered_map<int, MOTINFO*> m_motinfo;//map<motid, motinfo>モーションのプロパティをモーションIDから検索できるようにしたmap。 
+	//std::unordered_map<int, int> m_ArrayIndex2MotID;//map<arrayindex, motid>
+	//std::unordered_map<int, int> m_MotID2ArrayIndex;//map<motid, arrayindex>
+	//std::unordered_map<std::string, int> m_Name2MotID;//map<motionName, motid>
+	std::map<int, MOTINFO*> m_motinfo;//map<motid, motinfo>モーションのプロパティをモーションIDから検索できるようにしたmap。 
+	std::map<int, int> m_ArrayIndex2MotID;//map<arrayindex, motid>
+	std::map<int, int> m_MotID2ArrayIndex;//map<motid, arrayindex>
+	std::map<std::string, int> m_Name2MotID;//map<motionName, motid>
+
 	MOTINFO* m_curmotinfo;//m_motinfoの中の現在再生中のMOTINFOへのポインタ。
 
 	std::vector<REINFO> m_rigideleminfo;//剛体設定ファイル*.refのファイル情報のvector。

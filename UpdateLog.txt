@@ -1,6 +1,10 @@
 AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
+
+2026/11/22
+　モーションの読み込み順番を利用した処理に関する不具合を修正
+　
 2026/11/15
 　モーションの削除に関する不具合を修正
 　　モーション削除後にNoNameモーションが作成される不具合を修正
