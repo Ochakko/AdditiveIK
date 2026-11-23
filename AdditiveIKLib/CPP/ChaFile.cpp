@@ -79,7 +79,6 @@ int CChaFile::InitParams()
 	ZeroMemory( m_wloaddir, sizeof( WCHAR ) * MAX_PATH );
 	ZeroMemory( m_mloaddir, sizeof( char ) * MAX_PATH );
 
-	m_motinfo.clear();
 	m_FbxFunc = nullptr;
 	m_RefFunc = nullptr;
 	m_ImpFunc = nullptr;

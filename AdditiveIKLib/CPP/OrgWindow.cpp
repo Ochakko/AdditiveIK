@@ -2315,13 +2315,13 @@ namespace OrgWinGUI{
 						copymap[2] = peditbox->getNameString();
 					}
 					else if (pushnum == SKNUMBUTTON_PS1) {
-						peditbox->setNameString(copymap[0]);
+						peditbox->setNameString(Copymap(0));
 					}
 					else if (pushnum == SKNUMBUTTON_PS2) {
-						peditbox->setNameString(copymap[1]);
+						peditbox->setNameString(Copymap(1));
 					}
 					else if (pushnum == SKNUMBUTTON_PS3) {
-						peditbox->setNameString(copymap[2]);
+						peditbox->setNameString(Copymap(2));
 					}
 					else {
 						_ASSERT(0);
@@ -2427,13 +2427,13 @@ namespace OrgWinGUI{
 						copymap[2] = peditbox->getNameString();
 					}
 					else if (pushnum == SKALNUM_PS1) {
-						peditbox->setNameString(copymap[0]);
+						peditbox->setNameString(Copymap(0));
 					}
 					else if (pushnum == SKALNUM_PS2) {
-						peditbox->setNameString(copymap[1]);
+						peditbox->setNameString(Copymap(1));
 					}
 					else if (pushnum == SKALNUM_PS3) {
-						peditbox->setNameString(copymap[2]);
+						peditbox->setNameString(Copymap(2));
 					}
 					else if (pushnum == SKALNUM_LS) {
 						//LSボタン　大文字小文字切替

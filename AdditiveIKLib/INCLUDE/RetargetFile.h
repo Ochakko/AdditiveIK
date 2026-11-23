@@ -22,6 +22,17 @@ public:
 	int WriteRetargetFile(WCHAR* srcpath, CModel* srcmodel, CModel* srcbvh, std::unordered_map<CBone*, CBone*>& convbonemap);
 	int LoadRetargetFile(WCHAR* strpath, CModel* srcmodel, CModel* srcbvh, std::unordered_map<CBone*, CBone*>& convbonemap);
 
+	CBone* Convbonemap(CBone* srckey)
+	{
+		std::unordered_map<CBone*, CBone*>::iterator itrfind;
+		itrfind = m_convbonemap.find(srckey);
+		if (itrfind != m_convbonemap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	}
 private:
 	virtual int InitParams();
 	virtual int DestroyObjs();
@@ -32,6 +43,8 @@ private:
 	//int CheckFileVersion( XMLIOBUF* xmliobuf );
 	int ReadFileInfo( XMLIOBUF* xmliobuf );
 	int ReadRetargetInfo( int jointcnt, XMLIOBUF* xmliobuf );
+
+
 
 private:
 

@@ -4241,6 +4241,19 @@ void s_dummyfunc()
 
 		std::unordered_map<int, std::wstring> copymap;
 
+
+		std::wstring Copymap(int srckey)
+		{
+			std::unordered_map<int, std::wstring>::iterator itrfind;
+			itrfind = copymap.find(srckey);
+			if (itrfind != copymap.end()) {
+				return itrfind->second;
+			}
+			else {
+				return L"";
+			}
+		}
+
 		//////////////////////////// Method //////////////////////////////
 		//	Method : ボタンアップのスレッド
 		static void drawNumButtonUpThread(LPVOID pParam) {
@@ -4579,6 +4592,17 @@ void s_dummyfunc()
 
 		std::unordered_map<int, std::wstring> copymap;
 
+		std::wstring Copymap(int srckey)
+		{
+			std::unordered_map<int, std::wstring>::iterator itrfind;
+			itrfind = copymap.find(srckey);
+			if (itrfind != copymap.end()) {
+				return itrfind->second;
+			}
+			else {
+				return L"";
+			}
+		}
 		//////////////////////////// Method //////////////////////////////
 		//	Method : ボタンアップのスレッド
 		static void drawAlNumButtonUpThread(LPVOID pParam) {

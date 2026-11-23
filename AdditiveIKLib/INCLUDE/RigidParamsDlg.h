@@ -54,6 +54,28 @@ private:
 	int SetRigidLeng();
 	int RigidElem2WndParam();
 
+	int Reindexmap(CModel* srckey)
+	{
+		std::unordered_map<CModel*, int>::iterator itrfind;
+		itrfind = m_reindexmap.find(srckey);
+		if (itrfind != m_reindexmap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return m_reindexmap[srckey];//無い場合は作成
+		}
+	};
+	int Rgdindexmap(CModel* srckey)
+	{
+		std::unordered_map<CModel*, int>::iterator itrfind;
+		itrfind = m_rgdindexmap.find(srckey);
+		if (itrfind != m_rgdindexmap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return m_rgdindexmap[srckey];//無い場合は作成
+		}
+	}
 private:
 	bool m_createdflag;
 	bool m_visible;

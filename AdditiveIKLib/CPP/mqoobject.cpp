@@ -2784,7 +2784,7 @@ int CMQOObject::ChangeMorphAnimFrameLeng(int srcmotid, double newmotleng)
 		_ASSERT(0);
 		return 1;
 	}
-	int savebufleng = m_shapeanimleng2[srcmotid];
+	int savebufleng = Shapeanimleng2(srcmotid);
 	if (savebufleng <= 0) {
 		return 0;
 	}
@@ -2888,7 +2888,7 @@ int CMQOObject::UpdateMorphBuffer()
 		}
 		
 		if (error1 == 0) {
-			BLENDSHAPETARGET* curshape = m_shapevert[curname];
+			BLENDSHAPETARGET* curshape = Shapevert(curname);
 			if (curshape) {
 				float curweight = m_shapeweightvec[channelindex] * 0.01f;
 				float befweight = m_shapeweightvecBef[channelindex] * 0.01f;
@@ -3280,7 +3280,7 @@ int CMQOObject::SetShapeVert( char* nameptr, int vno, BLENDSHAPETARGET srcv )
 		return 1;
 	}
 
-	BLENDSHAPETARGET* curshape = m_shapevert[nameptr];
+	BLENDSHAPETARGET* curshape = Shapevert(nameptr);
 	if( curshape ){
 		if( (vno < 0) || (vno >= m_vertex) ){
 			_ASSERT( 0 );

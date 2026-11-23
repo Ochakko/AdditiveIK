@@ -1,7 +1,10 @@
 AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
-
+2026/11/23
+　std::mapの使い方を修正
+　　キーが存在しない場合にエントリーを作るか作らないかで処理分け
+　　
 2026/11/22
 　モーションの読み込み順番を利用した処理に関する不具合を修正
 　

@@ -128,6 +128,30 @@ private:
 	HISTORYELEM GetFirstValidElem(int* pindex);
 	HISTORYELEM GetCheckedElem();
 
+	std::wstring Selectnamemap(CModel* srckey)
+	{
+		std::unordered_map<CModel*, std::wstring>::iterator itrfind;
+		itrfind = m_selectnamemap.find(srckey);
+		if (itrfind != m_selectnamemap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return L"nullptr";
+		}
+	}
+	int Selectindexmap(CModel* srckey)
+	{
+		std::unordered_map<CModel*, int>::iterator itrfind;
+		itrfind = m_selectindexmap.find(srckey);
+		if (itrfind != m_selectindexmap.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return 0;
+		}
+	}
+
 private:
 
 /*

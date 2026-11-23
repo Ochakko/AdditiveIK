@@ -65,7 +65,18 @@ public:
 		m_closeFlag = srcval;
 	};
 
-
+	int Rgdindexmap(CModel* srckey)
+	{
+		std::unordered_map<CModel*, int>::iterator itrfind;
+		itrfind = m_rgdindexmap.find(srckey);
+		if (itrfind != m_rgdindexmap.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return -1;
+		}
+	};
 private:
 
 	bool m_createdflag;

@@ -31,15 +31,7 @@ public:
 	//accesser
 	CTexElem* GetTexElem( int srcindex )
 	{
-		return m_texmap[srcindex];
-		//std::unordered_map<int, CTexElem*>::iterator itrtex = m_texmap.find(srcindex);
-		//if (itrtex != m_texmap.end()) {
-		//	//return it->second.get();
-		//	return itrtex->second;
-		//}
-		//else {
-		//	return nullptr;
-		//}
+		return Texmap(srcindex);
 	};
 
 private:
@@ -48,6 +40,17 @@ private:
 
 	CTexElem* ExistTex( const WCHAR* srcpath, const WCHAR* srcname, int srctransparent );
 
+	CTexElem* Texmap(int srckey)
+	{
+		std::unordered_map<int, CTexElem*>::iterator itrfind;
+		itrfind = m_texmap.find(srckey);
+		if (itrfind != m_texmap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	};
 private:
 	ID3D12Device* m_pdev;
 

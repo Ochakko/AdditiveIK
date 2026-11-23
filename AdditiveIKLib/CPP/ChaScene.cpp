@@ -2756,7 +2756,7 @@ int ChaScene::FindModelIndex(CModel* srcmodel)
 	for (modelindex = 0; modelindex < modelnum; modelindex++) {
 		MODELELEM curme = GetModelElem(modelindex);
 		if (curme.modelptr == srcmodel) {
-			return modelindex;//!!!!!!!!!!!!!!
+			return modelindex;
 		}
 	}
 
@@ -2851,6 +2851,7 @@ MATRIXCALLING ChaScene::UpdateMatrixCalling(CModel* srcmodel)
 
 MATRIXCALLING ChaScene::GetMatrixCalling(CModel* srcmodel)
 {
+	//無い場合は作成 PolyMeah3の場合　ここで作成しないと表示されない
 	MATRIXCALLING curmc = m_matrixcalling[srcmodel];
 	return curmc;
 }

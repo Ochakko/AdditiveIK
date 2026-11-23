@@ -243,8 +243,8 @@ int CFrameCopyDlg::ExecuteOnOK()
 		if (chkbone && 
 			(chkbone->IsSkeleton() || chkbone->IsCamera() || chkbone->IsNullAndChildIsCamera()) && 
 			(chkbone->GetBoneNo() != 0)) {//2023/09/28 exlucde RootNode (boneno == 0)
-			CBone* valbone = m_validelemmap[chkboneno];
-			CBone* invalbone = m_invalidelemmap[chkboneno];
+			CBone* valbone = Validelemmap(chkboneno);
+			CBone* invalbone = Invalidelemmap(chkboneno);
 
 			if (valbone && !invalbone) {
 				m_cpvec.push_back(chkbone);
@@ -356,7 +356,7 @@ void CFrameCopyDlg::AddBoneToTree( CBone* srcbone, int addbroflag, int addtolast
 	HTREEITEM parTI;
 	CBone* parentbone = srcbone->GetParent(false);
 	if( parentbone && parentbone->IsSkeleton()){
-		parTI = m_timap[ parentbone->GetBoneNo() ];
+		parTI = Timap(parentbone->GetBoneNo());
 	}else{
 		//parTI = TreeView_GetRoot( m_tree_wnd );//１つTIを作ると　以降　それがRootとして取得されてしまう
 		parTI = m_hrootti;

@@ -133,6 +133,39 @@ public:
 		}
 	};
 
+	HTREEITEM Timap(int srckey)
+	{
+		std::unordered_map<int, HTREEITEM>::iterator itrfind;
+		itrfind = m_timap.find(srckey);
+		if (itrfind != m_timap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return NULL;
+		}
+	}
+	CBone* Validelemmap(int srckey)
+	{
+		std::unordered_map<int, CBone*>::iterator itrfind;
+		itrfind = m_validelemmap.find(srckey);
+		if (itrfind != m_validelemmap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	}
+	CBone* Invalidelemmap(int srckey)
+	{
+		std::unordered_map<int, CBone*>::iterator itrfind;
+		itrfind = m_invalidelemmap.find(srckey);
+		if (itrfind != m_invalidelemmap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	}
 private:
 	int m_samemodelflag;
 	bool m_inittimerflag;

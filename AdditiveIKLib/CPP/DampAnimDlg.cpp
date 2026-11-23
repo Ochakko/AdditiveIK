@@ -290,8 +290,8 @@ int CDampAnimDlg::CreateDampAnimWnd()
 
 			if (m_dmpanimLSlider) {
 				m_dmpanimLSlider->setCursorListener([=, this]() {
-					if (m_model) {
-						CRigidElem* curre = m_model->GetRgdRigidElem(m_rgdindexmap[m_model], m_curboneno);
+					if (m_model && (Rgdindexmap(m_model) >= 0)) {
+						CRigidElem* curre = m_model->GetRgdRigidElem(Rgdindexmap(m_model), m_curboneno);
 						if (curre) {
 							float val = (float)m_dmpanimLSlider->getValue();
 							curre->SetDampanimL(val);
@@ -302,8 +302,8 @@ int CDampAnimDlg::CreateDampAnimWnd()
 			}
 			if (m_dmpanimASlider) {
 				m_dmpanimASlider->setCursorListener([=, this]() {
-					if (m_model) {
-						CRigidElem* curre = m_model->GetRgdRigidElem(m_rgdindexmap[m_model], m_curboneno);
+					if (m_model && (Rgdindexmap(m_model) >= 0)) {
+						CRigidElem* curre = m_model->GetRgdRigidElem(Rgdindexmap(m_model), m_curboneno);
 						if (curre) {
 							float val = (float)m_dmpanimASlider->getValue();
 							curre->SetDampanimA(val);
@@ -314,13 +314,13 @@ int CDampAnimDlg::CreateDampAnimWnd()
 			}
 			if (m_dmpanimB) {
 				m_dmpanimB->setButtonListener([=, this]() {
-					if (m_model && (m_rgdindexmap[m_model] >= 0)) {
+					if (m_model && (Rgdindexmap(m_model) >= 0)) {
 						float valL = (float)m_dmpanimLSlider->getValue();
 						float valA = (float)m_dmpanimASlider->getValue();
 						int chkg = (int)m_dmpgroupcheck->getValue();
 						int gid = -1;
-						if (chkg) {
-							CRigidElem* curre = m_model->GetRgdRigidElem(m_rgdindexmap[m_model], m_curboneno);
+						if (chkg && (Rgdindexmap(m_model) >= 0)) {
+							CRigidElem* curre = m_model->GetRgdRigidElem(Rgdindexmap(m_model), m_curboneno);
 							if (curre) {
 								gid = curre->GetGroupid();
 							}
@@ -328,7 +328,7 @@ int CDampAnimDlg::CreateDampAnimWnd()
 								gid = -1;
 							}
 						}
-						m_model->SetAllDampAnimData(gid, m_rgdindexmap[m_model], valL, valA);
+						m_model->SetAllDampAnimData(gid, Rgdindexmap(m_model), valL, valA);
 					}
 					});
 			}
@@ -359,7 +359,7 @@ int CDampAnimDlg::ParamsToDlg()
 	if (!m_model) {
 		return 0;
 	}
-	if (m_rgdindexmap[m_model] < 0) {
+	if (Rgdindexmap(m_model) < 0) {
 		return 0;
 	}
 
@@ -368,7 +368,7 @@ int CDampAnimDlg::ParamsToDlg()
 	if (curbone) {
 		CBone* parentbone = curbone->GetParent(false);
 		if (parentbone && parentbone->IsSkeleton()) {
-			char* filename = m_model->GetRigidElemInfo(m_rgdindexmap[m_model]).filename;
+			char* filename = m_model->GetRigidElemInfo(Rgdindexmap(m_model)).filename;
 			CRigidElem* curre = parentbone->GetRigidElemOfMap(filename, curbone);
 			if (curre) {
 				if (m_dmpanimLSlider) {

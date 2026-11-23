@@ -680,7 +680,7 @@ int CRetargetDlg::SetConvBone_NoSet()
 }
 int CRetargetDlg::SetConvBone_Set(int bvhcbno)
 {
-	int boneno = m_bvhbone_bonenomap[bvhcbno];//2024/07/07 変換表
+	int boneno = Bvhbone_bonenomap(bvhcbno);//2024/07/07 変換表
 	CBone* curbone = m_convbone_bvh->GetBoneByID(boneno);
 	WCHAR strmes[1024];
 	if (!curbone) {
@@ -745,7 +745,7 @@ int CRetargetDlg::SetJointPair2ConvBoneWnd()
 	for (itrbone = m_convbone_model->GetBoneListBegin(); itrbone != m_convbone_model->GetBoneListEnd(); itrbone++) {
 		CBone* curbone = itrbone->second;
 		if (curbone && (curbone->IsSkeleton())) {
-			CBone* bvhbone = m_convbonemap[curbone];
+			CBone* bvhbone = Convbonemap(curbone);
 			if (bvhbone) {
 				swprintf_s(bvhbonename, MAX_PATH, bvhbone->GetWBoneName());
 				(m_bvhbone[cbno])->setName(bvhbonename);

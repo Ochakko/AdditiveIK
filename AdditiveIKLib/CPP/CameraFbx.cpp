@@ -98,21 +98,7 @@ CAMERANODE* CCameraFbx::FindCameraNodeByBone(CBone* srcbone)
 
 CAMERANODE* CCameraFbx::FindCameraNodeByMotId(int srcmotid)
 {
-	unordered_map<int, CAMERANODE*>::iterator itrcameranode;
-	itrcameranode = m_cameramotion.find(srcmotid);
-	if (itrcameranode != m_cameramotion.end()) {
-		CAMERANODE* retcameranode = itrcameranode->second;
-		if (retcameranode && retcameranode->IsValid()) {
-			return retcameranode;
-		}
-		else {
-			_ASSERT(0);
-			return 0;
-		}
-	}
-	else {
-		return 0;
-	}
+	return Cameramotion(srcmotid);
 }
 
 int CCameraFbx::AddFbxCamera(FbxNode* pNode, CBone* pbone)

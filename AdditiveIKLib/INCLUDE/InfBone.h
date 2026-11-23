@@ -91,6 +91,18 @@ private:
  */
 	int InitElem( INFDATA* infptr );
 
+	INFDATA* Infdata(CMQOObject* srckey)
+	{
+		std::unordered_map<CMQOObject*, INFDATA*>::iterator itrfind;
+		itrfind = m_infdata.find(srckey);
+		if (itrfind != m_infdata.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return nullptr;
+		}
+	}
 private:
 	std::unordered_map<CMQOObject*, INFDATA*> m_infdata;//影響度データ
 

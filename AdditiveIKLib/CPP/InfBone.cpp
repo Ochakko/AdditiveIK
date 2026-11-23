@@ -215,16 +215,5 @@ int CInfBone::NormalizeInf( CMQOObject* srcobj )
 
 INFDATA* CInfBone::GetInfData(CMQOObject* srcobj)
 {
-	if ((int)m_infdata.size() <= 0){
-		return 0;
-	}
-
-	unordered_map<CMQOObject*, INFDATA*>::iterator itrinf;
-	itrinf = m_infdata.find(srcobj);
-	if (itrinf == m_infdata.end()){
-		return 0;
-	}
-	else{
-		return itrinf->second;
-	}
+	return Infdata(srcobj);
 }

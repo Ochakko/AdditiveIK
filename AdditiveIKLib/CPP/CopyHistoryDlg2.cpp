@@ -539,7 +539,7 @@ void CCopyHistoryDlg2::SetVisible(bool srcflag)
 				//m_dlgSc->autoResize();
 
 				//選択項目が画面内に入るようにスクロール処理をすることにした
-				int selectindex = m_selectindexmap[m_model];
+				int selectindex = Selectindexmap(m_model);
 				int showposline = selectindex * 4 + m_dlgspcombo->getPartsNum1();
 				//+getPartsNum1()について 
 				//今回の場合 親ウインドウの直接の子供はm_dlgspcomboとm_dlgsplist(m_dlgSc)の上下２段組で下段だけスクロールする

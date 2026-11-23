@@ -4017,7 +4017,12 @@ void ChaCalcFunc::RetargetReq(CModel* srcmodel, CModel* srcbvhmodel, CBone* mode
 		return;
 	}
 
-	CBone* bvhbone = sconvbonemap[modelbone];
+	CBone* bvhbone = nullptr;
+	std::unordered_map<CBone*, CBone*>::iterator itrbvhbone;
+	itrbvhbone = sconvbonemap.find(modelbone);
+	if (itrbvhbone != sconvbonemap.end()) {
+		bvhbone = itrbvhbone->second;
+	}
 	if (bvhbone) {
 		ConvBoneRotation(srcmodel, srcbvhmodel, 1, modelbone, bvhbone, srcframe, befbvhbone, hrate);
 	}

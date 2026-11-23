@@ -135,6 +135,18 @@ private:
 	int CreateIOBuffers();
 	int CreateIMCompute(ID3D12Device* pdev);
 
+	int Indexmap(CMQOObject* srckey)
+	{
+		std::unordered_map<CMQOObject*, int>::iterator itrfind;
+		itrfind = m_indexmap.find(srckey);
+		if (itrfind != m_indexmap.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return m_indexmap[srckey];//無い場合は作成
+		}
+	}
 private:
 	ID3D12Device* m_pdev;//外部メモリ、Direct3Dのデバイス。
 

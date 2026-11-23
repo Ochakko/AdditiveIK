@@ -98,6 +98,57 @@ private:
 
 	ChaMatrix GetSaveModelWM(CModel* srcmodel);
 	bool GetJumpFlag(CModel* srcmodel);
+
+	FOOTRIGELEM Footrigelem(CModel* srckey)
+	{
+		std::unordered_map<CModel*, FOOTRIGELEM>::iterator itrfind;
+		itrfind = m_footrigelem.find(srckey);
+		if (itrfind != m_footrigelem.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return m_footrigelem[srckey];//無い場合は作成
+		}
+	};
+	ChaMatrix Savemodelwm(CModel* srckey)
+	{
+		std::unordered_map<CModel*, ChaMatrix>::iterator itrfind;
+		itrfind = m_savemodelwm.find(srckey);
+		if (itrfind != m_savemodelwm.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			ChaMatrix dummymat;
+			dummymat.SetIdentity();
+			return dummymat;
+		}
+	};
+	CFootInfo* Leftfootinfo(CModel* srckey)
+	{
+		std::unordered_map<CModel*, CFootInfo*>::iterator itrfind;
+		itrfind = m_leftfootinfo.find(srckey);
+		if (itrfind != m_leftfootinfo.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return nullptr;
+		}
+	};
+	CFootInfo* Rightfootinfo(CModel* srckey)
+	{
+		std::unordered_map<CModel*, CFootInfo*>::iterator itrfind;
+		itrfind = m_rightfootinfo.find(srckey);
+		if (itrfind != m_rightfootinfo.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return nullptr;
+		}
+	};
 private:
 	bool m_createdflag;
 	bool m_visible;

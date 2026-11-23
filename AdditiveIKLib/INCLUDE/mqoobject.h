@@ -539,6 +539,28 @@ public:
 		return m_parentmodel;
 	}
 
+	BLENDSHAPETARGET* Shapevert(std::string srckey)
+	{
+		std::unordered_map<std::string, BLENDSHAPETARGET*>::iterator itrfind;
+		itrfind = m_shapevert.find(srckey);
+		if (itrfind != m_shapevert.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	}
+	int Shapeanimleng2(int srckey)
+	{
+		std::unordered_map<int, int>::iterator itrfind;
+		itrfind = m_shapeanimleng2.find(srckey);
+		if (itrfind != m_shapeanimleng2.end()) {
+			return itrfind->second;
+		}
+		else {
+			return 0;
+		}
+	}
 private:
 	CModel* m_parentmodel;
 	int m_objfrom;

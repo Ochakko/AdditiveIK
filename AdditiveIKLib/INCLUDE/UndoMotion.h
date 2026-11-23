@@ -208,6 +208,40 @@ public:
 		return (m_undoselect.undokind == UNDOKIND_EDITBLENDSHAPE);
 	}
 
+	CMotionPoint* Bone2mp(CBone* srckey)
+	{
+		std::unordered_map<CBone*, CMotionPoint*>::iterator itrfind;
+		itrfind = m_bone2mp.find(srckey);
+		if (itrfind != m_bone2mp.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	};
+	CMorphKey* Base2mk(CMQOObject* srckey)
+	{
+		std::unordered_map<CMQOObject*, CMorphKey*>::iterator itrfind;
+		itrfind = m_base2mk.find(srckey);
+		if (itrfind != m_base2mk.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	};
+	ANGLELIMIT Bone2limit(CBone* srckey)
+	{
+		std::unordered_map<CBone*, ANGLELIMIT>::iterator itrfind;
+		itrfind = m_bone2limit.find(srckey);
+		if (itrfind != m_bone2limit.end()) {
+			return itrfind->second;
+		}
+		else {
+			return m_bone2limit[srckey];//無い場合は作成
+		}
+	}
+
 private:
 	int m_validflag;
 

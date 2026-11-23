@@ -1855,6 +1855,31 @@ static WindowPos s_camerapanelpos;
 static unordered_map<int, int> s_lineno2boneno;
 static unordered_map<int, int> s_boneno2lineno;
 
+static int s_Lineno2boneno(int srckey)
+{
+	unordered_map<int, int>::iterator itrfind;
+	itrfind = s_lineno2boneno.find(srckey);
+	if (itrfind != s_lineno2boneno.end()) {
+		return itrfind->second;
+	}
+	else {
+		//_ASSERT(0);
+		return 0;
+	}
+}
+static int s_Boneno2lineno(int srckey)
+{
+	unordered_map<int, int>::iterator itrfind;
+	itrfind = s_boneno2lineno.find(srckey);
+	if (itrfind != s_boneno2lineno.end()) {
+		return itrfind->second;
+	}
+	else {
+		//_ASSERT(0);
+		return 0;
+	}
+}
+
 //static ChaScene* g_chascene = 0;
 //static vector<MODELELEM> s_modelindex;
 //static MODELBOUND	s_totalmb;
@@ -8621,7 +8646,7 @@ LRESULT CALLBACK AppMsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
 						s_curboneno = s_pickinfo.pickobjno;//!!!!!!!
 
 						if (s_owpTimeline) {
-							s_owpTimeline->setCurrentLine(s_boneno2lineno[s_curboneno], true);
+							s_owpTimeline->setCurrentLine(s_Boneno2lineno(s_curboneno), true);
 						}
 
 						ChangeCurrentBone(true);
@@ -9198,7 +9223,7 @@ int RollbackCurBoneNo()
 		//}
 		if (s_owpTimeline) {
 			//2024/04/24
-			s_owpTimeline->setCurrentLine(s_boneno2lineno[s_curboneno], false);
+			s_owpTimeline->setCurrentLine(s_Boneno2lineno(s_curboneno), false);
 		}
 	}
 	return 0;
@@ -11108,6 +11133,15 @@ CModel* OpenFBXFile(bool callfromcha, bool dorefreshtl, int skipdefref, int init
 
 //::MessageBox(g_mainhwnd, L"check 2", L"check!!!", MB_OK);
 
+
+	if (GetCurrentModel() != nullptr) {
+		//2026/11/14 CModelで実行
+	
+		//2026/11/23 ここでモーション検索用の表を作成する　この下のブロックのModel()->GetFirstMotInfo()よりも前で実行する必要
+		GetCurrentModel()->AddMotionOnLoadFbxFile(dorefreshtl, OnAddMotion, OnAnimMenu, OnRenderNowLoading);
+	}
+
+
 	//OnAnimMenuでCreateRigidElemを呼ぶ前に、default_ref.refを読む
 	if (skipdefref == 1) {//プロジェクトファイルから呼ばれて、かつ、default_ref.refが存在する場合
 		if (GetCurrentModel()->GetMotInfoSize() > 0) {
@@ -11152,11 +11186,6 @@ CModel* OpenFBXFile(bool callfromcha, bool dorefreshtl, int skipdefref, int init
 	}
 
 	//::MessageBox(g_mainhwnd, L"check 3", L"check!!!", MB_OK);
-
-	if (GetCurrentModel() != nullptr) {
-		//2026/11/14 CModelで実行
-		GetCurrentModel()->AddMotionOnLoadFbxFile(dorefreshtl, OnAddMotion, OnAnimMenu, OnRenderNowLoading);
-	}
 
 //::MessageBox(g_mainhwnd, L"check 4", L"check!!!", MB_OK);
 
@@ -19701,6 +19730,11 @@ int PostOpenChaFile(CAMERADISTPARAMS distparams)
 		CModel* selectmodel = g_chascene->GetModel(g_curmodelmenuindex_load);
 		if (selectmodel != nullptr) {
 			OnChangeModel(g_curmodelmenuindex_load, false, false);
+
+			//2026/11/23
+			int cAnimSets = GetMenuItemCount(s_animmenu);
+			int lastmotmenuindex = cAnimSets - 1;
+			OnAnimMenu(true, lastmotmenuindex, 0);
 		}
 	}
 
@@ -19710,8 +19744,6 @@ int PostOpenChaFile(CAMERADISTPARAMS distparams)
 	if (g_chascene) {
 		g_chascene->ChangeIKStopAllOFF();//2026/01/01
 	}
-
-
 
 	//2025/08/13
 	//PostureChildのフラグなど全モデル読み込み後の設定がboneに付いた後でFillTimelineするために呼び出す(名前に水色で(P)が付く)
@@ -23562,7 +23594,7 @@ int SetTimelineMark()
 	//for( itrbone = GetCurrentModel()->GetBoneListBegin(); itrbone != GetCurrentModel()->GetBoneListEnd(); itrbone++ ){
 	//	CBone* curbone = itrbone->second;
 	//	if( curbone ){
-	//		int curlineno = s_boneno2lineno[ curbone->GetBoneNo() ];
+	//		int curlineno = s_Boneno2lineno(curbone->GetBoneNo());
 	//		if( curlineno >= 0 ){
 	//			double curframe;
 	//			for( curframe = 0.0; curframe < GetCurrentModel()->GetCurMotInfo()->frameleng; curframe += 1.0 ){
@@ -23579,7 +23611,7 @@ int SetTimelineMark()
 	//for( itrbone = GetCurrentModel()->GetBoneListBegin(); itrbone != GetCurrentModel()->GetBoneListEnd(); itrbone++ ){
 	//	CBone* curbone = itrbone->second;
 	//	if( curbone ){
-	//		int curlineno = s_boneno2lineno[ curbone->GetBoneNo() ];
+	//		int curlineno = s_Boneno2lineno(curbone->GetBoneNo());
 	//		if( curlineno >= 0 ){
 	//			unordered_map<int, unordered_map<double, int>>::iterator itrcur;
 	//			itrcur = curbone->FindMotMarkOfMap( GetCurrentModel()->GetCurMotInfo()->motid );
@@ -23609,7 +23641,7 @@ void CreateMarkReq(int curboneno, int broflag)
 	CBone* curbone = GetCurrentModel()->GetBoneByID(curboneno);
 	if (curbone) {
 		if (curbone->IsSkeleton()) {
-			int curlineno = s_boneno2lineno[curboneno];
+			int curlineno = s_Boneno2lineno(curboneno);
 			if (curlineno >= 0) {
 				int keynum;
 				double startframe, endframe;
@@ -23677,7 +23709,7 @@ int SetLTimelineMark(int curboneno)
 
 				int opeboneno = opebone->GetBoneNo();
 				if (opeboneno >= 0) {
-					int curlineno = s_boneno2lineno[opeboneno];
+					int curlineno = s_Boneno2lineno(opeboneno);
 					if (curlineno >= 0) {
 						//s_owpLTimeline->deleteLine(2);
 
@@ -27196,7 +27228,15 @@ int GetCurrentBoneFromTimeline(int* dstboneno)
 	if (GetCurrentModel() && s_owpTimeline) {
 		int curlineno = s_owpTimeline->getCurrentLine();// 選択行
 		if (curlineno >= 0) {
-			*dstboneno = s_lineno2boneno[curlineno];//*(&s_curboneno)
+			std::unordered_map<int, int>::iterator itrfind;
+			itrfind = s_lineno2boneno.find(curlineno);
+			if (itrfind != s_lineno2boneno.end()) {
+				*dstboneno = itrfind->second;
+			}
+			else {
+				_ASSERT(0);
+				*dstboneno = 0;
+			}
 			SetLTimelineMark(s_curboneno);
 			if ((s_undoFlag == false) && (s_redoFlag == false) && (s_cursorUnderUndo == false)) {
 				ChangeCurrentBone(true);
@@ -28028,7 +28068,7 @@ int OnFrameToolWnd()
 				s_curboneno = selbone->GetBoneNo();
 
 				if (s_owpTimeline) {
-					s_owpTimeline->setCurrentLine(s_boneno2lineno[s_curboneno], true);
+					s_owpTimeline->setCurrentLine(s_Boneno2lineno(s_curboneno), true);
 				}
 
 				ChangeCurrentBone(true);
@@ -28047,7 +28087,7 @@ int OnFrameToolWnd()
 				s_curboneno = selbone->GetBoneNo();
 
 				if (s_owpTimeline) {
-					s_owpTimeline->setCurrentLine(s_boneno2lineno[s_curboneno], true);
+					s_owpTimeline->setCurrentLine(s_Boneno2lineno(s_curboneno), true);
 				}
 
 				ChangeCurrentBone(true);
@@ -28066,7 +28106,7 @@ int OnFrameToolWnd()
 				s_curboneno = selbone->GetBoneNo();
 
 				if (s_owpTimeline) {
-					s_owpTimeline->setCurrentLine(s_boneno2lineno[s_curboneno], true);
+					s_owpTimeline->setCurrentLine(s_Boneno2lineno(s_curboneno), true);
 				}
 
 				ChangeCurrentBone(true);
@@ -28085,7 +28125,7 @@ int OnFrameToolWnd()
 				s_curboneno = selbone->GetBoneNo();
 
 				if (s_owpTimeline) {
-					s_owpTimeline->setCurrentLine(s_boneno2lineno[s_curboneno], true);
+					s_owpTimeline->setCurrentLine(s_Boneno2lineno(s_curboneno), true);
 				}
 
 				ChangeCurrentBone(true);
@@ -30028,7 +30068,7 @@ int OnSpriteUndo()
 	if (s_curboneno >= 0) {
 		ChangeCurrentBone(false);
 
-		int curlineno = s_boneno2lineno[s_curboneno];
+		int curlineno = s_Boneno2lineno(s_curboneno);
 		if (s_owpTimeline) {
 			//s_owpTimeline->setCurrentLine(curlineno, true);
 			s_owpTimeline->setCurrentLine(curlineno, false);//!!!!!!
@@ -35292,7 +35332,7 @@ int BoneRClick(int srcboneno)
 
 	if (s_curboneno > 0) {
 		if (s_owpTimeline) {
-			s_owpTimeline->setCurrentLine(s_boneno2lineno[s_curboneno], true);
+			s_owpTimeline->setCurrentLine(s_Boneno2lineno(s_curboneno), true);
 		}
 
 		ChangeCurrentBone(true);
@@ -39591,7 +39631,7 @@ void DSCrossButtonSelectTree(bool firstctrlselect)
 
 						if (changeflag && (s_curboneno >= 0)) {
 							if (s_owpTimeline) {
-								s_owpTimeline->setCurrentLine(s_boneno2lineno[s_curboneno], true);
+								s_owpTimeline->setCurrentLine(s_Boneno2lineno(s_curboneno), true);
 
 
 								//マウスがタイムライン上にあった場合にだけマウスの位置を選択位置へ移動
@@ -42855,7 +42895,7 @@ int PickRigBone(UIPICKINFO* ppickinfo, bool forrigtip, int* dstrigno)//default:f
 									}
 
 									if (s_owpTimeline) {
-										s_owpTimeline->setCurrentLine(s_boneno2lineno[s_curboneno], true);
+										s_owpTimeline->setCurrentLine(s_Boneno2lineno(s_curboneno), true);
 										//WindowPos currentpos = s_owpTimeline->getCurrentLinePos();
 										//POINT mousepos;
 										//mousepos.x = currentpos.x;

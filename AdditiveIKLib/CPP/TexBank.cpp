@@ -153,7 +153,7 @@ int CTexBank::AddTex(CGltfLoader* srcloader,
 	}
 
 	//if (m_texmap.find(newelem->GetID()) == m_texmap.end()) {
-	if (m_texmap[newelem->GetID()] == nullptr) {//2025/10/04
+	if (Texmap(newelem->GetID()) == nullptr) {//2025/10/04
 		//m_texmap.insert(
 		//	std::pair<int, TexElemPtr>(newelem->GetID(), newelem)
 		//);

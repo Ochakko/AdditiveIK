@@ -361,8 +361,8 @@ int CImpulseDlg::CreateImpulseWnd()
 				float impz = (float)m_impzSlider->getValue();
 				int chkg = (int)m_impgroupcheck->getValue();
 				int gid = -1;
-				if (chkg) {
-					CRigidElem* curre = m_model->GetRgdRigidElem(m_rgdindexmap[m_model], m_curboneno);
+				if (chkg && (Rgdindexmap(m_model) >= 0)) {
+					CRigidElem* curre = m_model->GetRgdRigidElem(Rgdindexmap(m_model), m_curboneno);
 					if (curre) {
 						gid = curre->GetGroupid();
 					}
@@ -402,7 +402,7 @@ int CImpulseDlg::ParamsToDlg()
 	if (!m_model) {
 		return 0;
 	}
-	if (m_rgdindexmap[m_model] < 0) {
+	if (Rgdindexmap(m_model) < 0) {
 		return 0;
 	}
 

@@ -1494,16 +1494,7 @@ int CFootRigDlg::ParamsToDlg()
 			m_modellabel->setName(modelname);
 		}
 
-		FOOTRIGELEM curfootrigelem;
-		curfootrigelem.Init();
-		std::unordered_map<CModel*, FOOTRIGELEM>::iterator itrelem;
-		itrelem = m_footrigelem.find(m_model);
-		if (itrelem != m_footrigelem.end()) {
-			curfootrigelem = itrelem->second;
-		}
-		else {
-			curfootrigelem.Init();
-		}
+		FOOTRIGELEM curfootrigelem = Footrigelem(m_model);
 
 		if (m_enableChk) {
 			m_enableChk->setValue(curfootrigelem.enablefootrig, false);
@@ -1732,16 +1723,7 @@ int CFootRigDlg::ParamsToDlg()
 
 int CFootRigDlg::ParamsToDlg_LeftRig()
 {
-	FOOTRIGELEM curfootrigelem;
-	curfootrigelem.Init();
-	std::unordered_map<CModel*, FOOTRIGELEM>::iterator itrelem;
-	itrelem = m_footrigelem.find(m_model);
-	if (itrelem != m_footrigelem.end()) {
-		curfootrigelem = itrelem->second;
-	}
-	else {
-		curfootrigelem.Init();
-	}
+	FOOTRIGELEM curfootrigelem = Footrigelem(m_model);
 
 	if (m_leftrigCombo) {
 		m_leftrigCombo->ResetCombo();
@@ -1776,16 +1758,7 @@ int CFootRigDlg::ParamsToDlg_LeftRig()
 }
 int CFootRigDlg::ParamsToDlg_RightRig()
 {
-	FOOTRIGELEM curfootrigelem;
-	curfootrigelem.Init();
-	std::unordered_map<CModel*, FOOTRIGELEM>::iterator itrelem;
-	itrelem = m_footrigelem.find(m_model);
-	if (itrelem != m_footrigelem.end()) {
-		curfootrigelem = itrelem->second;
-	}
-	else {
-		curfootrigelem.Init();
-	}
+	FOOTRIGELEM curfootrigelem = Footrigelem(m_model);
 
 	if (m_rightrigCombo) {
 		m_rightrigCombo->ResetCombo();
@@ -2401,8 +2374,8 @@ int CFootRigDlg::Update(bool limitdegflag, CModel* srcmodel)
 		return 0;
 	}
 
-	CFootInfo* pleftfootinfo = m_leftfootinfo[srcmodel];
-	CFootInfo* prightfootinfo = m_rightfootinfo[srcmodel];
+	CFootInfo* pleftfootinfo = Leftfootinfo(srcmodel);
+	CFootInfo* prightfootinfo = Rightfootinfo(srcmodel);
 	if (!pleftfootinfo || !prightfootinfo) {
 		_ASSERT(0);
 		return 0;
@@ -2724,28 +2697,28 @@ void CFootRigDlg::AddFootInfo(CModel* srcmodel)
 	CFootInfo* newleftinfo = nullptr;
 	CFootInfo* newrightinfo = nullptr;
 
-	if (!m_leftfootinfo[srcmodel]) {
+	if (!Leftfootinfo(srcmodel)) {
 		newleftinfo = new CFootInfo(this);
 		m_leftfootinfo[srcmodel] = newleftinfo;
 	}
 	else {
-		newleftinfo = m_leftfootinfo[srcmodel];
+		newleftinfo = Leftfootinfo(srcmodel);
 	}
 	if (newleftinfo) {
-		FOOTRIGELEM currigelem = m_footrigelem[srcmodel];
+		FOOTRIGELEM currigelem = Footrigelem(srcmodel);
 		newleftinfo->SetFootInfo(FOOTRIG_LR_LEFT, currigelem);
 	}
 
 
-	if (!m_rightfootinfo[srcmodel]) {
+	if (!Rightfootinfo(srcmodel)) {
 		newrightinfo = new CFootInfo(this);
 		m_rightfootinfo[srcmodel] = newrightinfo;
 	}
 	else {
-		newrightinfo = m_rightfootinfo[srcmodel];
+		newrightinfo = Rightfootinfo(srcmodel);
 	}
 	if (newrightinfo) {
-		FOOTRIGELEM currigelem = m_footrigelem[srcmodel];
+		FOOTRIGELEM currigelem = Footrigelem(srcmodel);
 		newrightinfo->SetFootInfo(FOOTRIG_LR_RIGHT, currigelem);
 	}
 

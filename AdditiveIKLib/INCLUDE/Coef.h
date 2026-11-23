@@ -955,6 +955,31 @@ typedef struct tag_modelelem
 		boneno2lineno.clear();
 	};
 
+	int Lineno2boneno(int srckey)
+	{
+		std::unordered_map<int, int>::iterator itrfind;
+		itrfind = lineno2boneno.find(srckey);
+		if (itrfind != lineno2boneno.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return 0;
+		}
+	}
+	int Boneno2lineno(int srckey)
+	{
+		std::unordered_map<int, int>::iterator itrfind;
+		itrfind = boneno2lineno.find(srckey);
+		if (itrfind != boneno2lineno.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return 0;
+		}
+	}
+
 	tag_modelelem() {
 		Init();
 	};

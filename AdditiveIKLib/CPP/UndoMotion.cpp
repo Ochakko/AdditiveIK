@@ -596,7 +596,7 @@ int CUndoMotion::RollBackMotion(ChaScene* pchascene,
 				//CMotionPoint of CBone
 				//#######################
 
-				CMotionPoint* srcmp = m_bone2mp[curbone];
+				CMotionPoint* srcmp = Bone2mp(curbone);
 				CMotionPoint* befdstmp = 0;
 				while (srcmp && (srcmp->GetUndoValidFlag() == 1)) {
 					double srcframe = srcmp->GetFrame();
@@ -623,7 +623,7 @@ int CUndoMotion::RollBackMotion(ChaScene* pchascene,
 			}
 
 			//if (curbone){
-			//	CMotionPoint* srcmp = m_bone2mp[curbone];
+			//	CMotionPoint* srcmp = Bone2mp(curbone);
 			//	CMotionPoint* dstmp = curbone->GetMotionKey(setmotid);
 			//	while (srcmp && (srcmp->GetUndoValidFlag() == 1) && dstmp){
 			//		dstmp->CopyMP(srcmp);

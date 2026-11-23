@@ -265,6 +265,18 @@ public:
 	//	m_parentenullmat = enullmat;
 	//}
 
+	CAMERANODE* Cameramotion(int srckey)
+	{
+		std::unordered_map<int, CAMERANODE*>::iterator itrfind;
+		itrfind = m_cameramotion.find(srckey);
+		if (itrfind != m_cameramotion.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	}
+
 private:
 	bool m_loadedflag;
 

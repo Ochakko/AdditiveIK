@@ -1897,7 +1897,7 @@ public: //accesser
 			return m_rigideleminfo[srcindex].btgscale;
 		}
 		else{
-			_ASSERT(0);
+			//_ASSERT(0);
 			return 0.0f;
 		}
 	};
@@ -1906,7 +1906,7 @@ public: //accesser
 			m_rigideleminfo[srcindex].btgscale = srcval;
 		}
 		else{
-			_ASSERT(0);
+			//_ASSERT(0);
 		}
 	};
 
@@ -2063,6 +2063,7 @@ public: //accesser
 	int SetMotInfo(int srcid, MOTINFO srcmi)
 	{
 		if (srcid > 0) {
+			//無ければ作成してセット
 			MoveMemory(m_motinfo[srcid], &srcmi, sizeof(MOTINFO));
 			return 0;
 		}
@@ -2874,7 +2875,7 @@ public: //accesser
 			return 0;
 		}
 		else {
-			FbxNode* pNode = m_bone2node[curbone];
+			FbxNode* pNode = Bone2node(curbone);
 			return pNode;
 		}
 	}
@@ -4076,9 +4077,85 @@ public: //accesser
 		return m_objBounding_BlockNum;
 	};
 
-
-
-
+	CBone* Bonelist(int srckey)
+	{
+		std::unordered_map<int, CBone*>::iterator itrfind;
+		itrfind = m_bonelist.find(srckey);
+		if (itrfind != m_bonelist.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	};
+	CBone* Bonename(std::string srckey)
+	{
+		std::unordered_map<std::string, CBone*>::iterator itrfind;
+		itrfind = m_bonename.find(srckey);
+		if (itrfind != m_bonename.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	};
+	FBXOBJ* Fbxobj(CMQOObject* srckey)
+	{
+		std::unordered_map<CMQOObject*, FBXOBJ*>::iterator itrfind;
+		itrfind = m_fbxobj.find(srckey);
+		if (itrfind != m_fbxobj.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return nullptr;
+		}
+	}
+	CMQOObject* Objectname(std::string srckey)
+	{
+		std::unordered_map<std::string, CMQOObject*>::iterator itrfind;
+		itrfind = m_objectname.find(srckey);
+		if (itrfind != m_objectname.end()) {
+			return itrfind->second;
+		}
+		else {
+			//_ASSERT(0);
+			return nullptr;
+		}
+	}
+	FbxNode* Bone2node(CBone* srckey)
+	{
+		std::unordered_map<CBone*, FbxNode*>::iterator itrfind;
+		itrfind = m_bone2node.find(srckey);
+		if (itrfind != m_bone2node.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	}
+	CMQOObject* Node2mqoobj(FbxNode* srckey)
+	{
+		std::unordered_map<FbxNode*, CMQOObject*>::iterator itrfind;
+		itrfind = m_node2mqoobj.find(srckey);
+		if (itrfind != m_node2mqoobj.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	}
+	DISPGROUPELEM Objeno2digelem(int srckey)
+	{
+		std::unordered_map<int, DISPGROUPELEM>::iterator itrfind;
+		itrfind = m_objno2digelem.find(srckey);
+		if (itrfind != m_objno2digelem.end()) {
+			return itrfind->second;
+		}
+		else {
+			return m_objno2digelem[srckey];//無い場合は作成
+		}
+	}
 public:
 	//CRITICAL_SECTION m_CritSection_GetGP;
 	//FUNCMPPARAMS* m_armpparams[6];
@@ -4220,7 +4297,7 @@ private:
 	mutable FbxTime mStart, mStop, mFrameTime, mFrameTime2;//Fbxでの時間表現。アニメーションの時間(フレーム)指定などに使用。
 
 	std::unordered_map<CBone*, FbxNode*> m_bone2node;//ボーンとFbxNodeの対応表。FbxNodeはFBXファイル内のオブジェクトの階層をたどる際などに利用する。
-	std::unordered_map<CBone*,CBone*> m_rigidbone;//剛体１つはボーン１つに対応している。ボーンは親のジョイントと子供のジョイントからなる。ジョイントとボーンは同じように呼ぶことがある。剛体の親ボーンを子供ボーンからけんさくすることに使用する。
+	//std::unordered_map<CBone*,CBone*> m_rigidbone;//剛体１つはボーン１つに対応している。ボーンは親のジョイントと子供のジョイントからなる。ジョイントとボーンは同じように呼ぶことがある。剛体の親ボーンを子供ボーンからけんさくすることに使用する。
 
 	int m_texpool;//Direct3Dのテクスチャ作成プール（場所）。システムメモリかビデオメモリかマネージドか選ぶ。通常は0でビデオメモリを指定する。
 	ChaVector3 m_ikrotaxis;//IK, FKでボーン回転するための回転軸を一時的に保存する。

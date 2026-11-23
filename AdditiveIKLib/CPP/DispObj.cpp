@@ -1598,6 +1598,10 @@ int CDispObj::RenderNormal(RenderContext* rc, myRenderer::RENDEROBJ renderobj)
 		return 0;
 	}
 
+	//if (wcsstr(renderobj.pmodel->GetFileName(), L"Sky") != nullptr) {
+	//	int dbgflag1 = 1;
+	//}
+
 	//#################################################
 	//DescriptorHeapが作成されてない場合は　すぐにリターン
 	//#################################################
@@ -2095,6 +2099,10 @@ int CDispObj::RenderNormalPM3(RenderContext* rc, myRenderer::RENDEROBJ renderobj
 		_ASSERT(0);
 		return 0;
 	}
+
+	//if (wcsstr(renderobj.pmodel->GetFileName(), L"Sky") != nullptr) {
+	//	int dbgflag1 = 1;
+	//}
 
 
 	if( !m_pm3 ){

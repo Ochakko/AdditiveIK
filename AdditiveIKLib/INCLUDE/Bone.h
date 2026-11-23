@@ -734,14 +734,7 @@ public: //accesser
 		if (srcmotid <= 0) {
 			return nullptr;
 		}
-		std::unordered_map<int, CMotionPoint*>::iterator itrmotkey;
-		itrmotkey = m_motionkey.find(srcmotid);
-		if (itrmotkey != m_motionkey.end()) {
-			return itrmotkey->second;
-		}
-		else {
-			return nullptr;
-		}
+		return Motionkey(srcmotid);
 	};
 
 	void SetMotionKey( int srccookie, CMotionPoint* srcmk ){ 
@@ -751,12 +744,6 @@ public: //accesser
 		else {
 			_ASSERT(0);
 		}
-		//if ((srccookie >= 1) && (srccookie <= m_motionkey.size())) {
-		//	m_motionkey[srccookie - 1] = srcmk;
-		//}
-		//else {
-		//	_ASSERT(0);
-		//}
 	};
 
 	int GetInitIndexedMotionPointSize()
@@ -765,20 +752,7 @@ public: //accesser
 	}
 	bool ExistInitIndexedMotionPoint(int srcmotid)
 	{
-		bool existflag = false;
-		std::unordered_map<int, bool>::iterator itrinitflag;
-		itrinitflag = m_initindexedmotionpoint.find(srcmotid);//initflag
-		if (itrinitflag == m_initindexedmotionpoint.end()) {//エントリーがまだ無いとき
-			existflag = false;
-		}
-		else {
-			if (itrinitflag->second == false) {//初期化フラグがfalseのとき　
-				existflag = false;
-			}
-			else {
-				existflag = true;
-			}
-		}
+		bool existflag = Initindexedmotionpoint(srcmotid);
 		return existflag;
 	}
 	int GetIndexedMotionPointFrameLeng(int srcmotid)
@@ -1017,7 +991,7 @@ public: //accesser
 	//};
 	int GetReMapSize(){ return (int)m_remap.size(); };
 	int GetReMapSize2(std::string srcstring){
-		std::unordered_map<CBone*, CRigidElem*> curmap = m_remap[ srcstring ];
+		std::unordered_map<CBone*, CRigidElem*> curmap = Remap(srcstring);
 		return (int)curmap.size();
 	};
 	CRigidElem* GetRigidElemOfMap( std::string srcstr, CBone* srcbone ){
@@ -1052,7 +1026,7 @@ public: //accesser
 	};
 	int GetImpMapSize(){ return (int)m_impmap.size(); };
 	int GetImpMapSize2(std::string srcstring){
-		std::unordered_map<CBone*, ChaVector3> curmap = m_impmap[ srcstring ];
+		std::unordered_map<CBone*, ChaVector3> curmap = Impmap(srcstring);
 		return (int)curmap.size();
 	};
 	std::unordered_map<std::string, std::unordered_map<CBone*, ChaVector3>>::iterator GetImpMapBegin(){
@@ -1062,22 +1036,21 @@ public: //accesser
 		return m_impmap.end();
 	};
 	ChaVector3 GetImpMap( std::string srcstr, CBone* srcbone ){
-		std::unordered_map<std::string, std::unordered_map<CBone*, ChaVector3>>::iterator itrimpmap;
-		itrimpmap = m_impmap.find(srcstr);
-		if (itrimpmap != m_impmap.end()){
-			std::unordered_map<CBone*, ChaVector3> curmap = itrimpmap->second;
+		std::unordered_map<CBone*, ChaVector3> tempmap;
+		tempmap = Impmap(srcstr);
+		if (!tempmap.empty()) {
 			std::unordered_map<CBone*, ChaVector3>::iterator itrimp;
-			itrimp = curmap.find(srcbone);
-			if (itrimp != curmap.end()){
+			itrimp = tempmap.find(srcbone);
+			if (itrimp != tempmap.end()) {
 				return itrimp->second;
 			}
-			else{
+			else {
 				//_ASSERT(0);
 				return ChaVector3(0.0f, 0.0f, 0.0f);
 			}
 		}
-		else{
-			_ASSERT(0);
+		else {
+			//_ASSERT(0);
 			return ChaVector3(0.0f, 0.0f, 0.0f);
 		}
 	};
@@ -1112,7 +1085,7 @@ public: //accesser
 	void SetBtForce( int srcval ){ m_btforce = srcval; };
 
 	int GetBtObjectSize(){ return (int)m_btobject.size(); };
-	CBtObject* GetBtObject( CBone* srcbone ){ return m_btobject[ srcbone ]; };
+	CBtObject* GetBtObject( CBone* srcbone ){ return Btobject(srcbone); };
 	std::unordered_map<CBone*, CBtObject*>::iterator GetBtObjectMapBegin(){
 		return m_btobject.begin();
 	};
@@ -1134,7 +1107,14 @@ public: //accesser
 	//	return curmap[ srcframe ];
 	//};
 	void GetMotMarkOfMap2( int srcindex, std::unordered_map<double, int>& dstmap ){
-		dstmap = m_motmark[ srcindex ];
+		std::unordered_map<int, std::unordered_map<double, int>>::iterator itrfind;
+		itrfind = m_motmark.find(srcindex);
+		if (itrfind != m_motmark.end()) {
+			dstmap = itrfind->second;
+		}
+		else {
+			dstmap.clear();
+		}
 	};
 	//std::unordered_map<int, std::unordered_map<double, int>>::iterator GetMotMarkOfMapBegin(){
 	//	return m_motmark.begin();
@@ -1961,6 +1941,95 @@ public: //accesser
 	void SetMotionChanged(bool srcval);
 	bool GetMotionChanged() {
 		return (m_motionchanged != 0);
+	}
+
+	CMotionPoint* Motionkey(int srckey)
+	{
+		std::unordered_map<int, CMotionPoint*>::iterator itrfind;
+		itrfind = m_motionkey.find(srckey);
+		if (itrfind != m_motionkey.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	}
+	std::vector<CMotionPoint*> Indexedmotionpoint(int srckey)
+	{
+		std::unordered_map<int, std::vector<CMotionPoint*>>::iterator itrfind;
+		itrfind = m_indexedmotionpoint.find(srckey);
+		if (itrfind != m_indexedmotionpoint.end()) {
+			return itrfind->second;
+		}
+		else {
+			return m_indexedmotionpoint[srckey];//無い場合は作成
+		}
+	}
+	bool Initindexedmotionpoint(int srckey)
+	{
+		std::unordered_map<int, bool>::iterator itrfind;
+		itrfind = m_initindexedmotionpoint.find(srckey);
+		if (itrfind != m_initindexedmotionpoint.end()) {
+			return itrfind->second;
+		}
+		else {
+			return false;
+		}
+	}
+	std::unordered_map<CBone*, CRigidElem*> Remap(std::string srckey)
+	{
+		std::unordered_map<std::string, std::unordered_map<CBone*, CRigidElem*>>::iterator itrfind;
+		itrfind = m_remap.find(srckey);
+		if (itrfind != m_remap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return m_remap[srckey];//無い場合は作成
+		}
+	}
+	std::unordered_map<CBone*, ChaVector3> Impmap(std::string srckey)
+	{
+		std::unordered_map<std::string, std::unordered_map<CBone*, ChaVector3>>::iterator itrfind;
+		itrfind = m_impmap.find(srckey);
+		if (itrfind != m_impmap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return m_impmap[srckey];//無い場合は作成
+		}
+	}
+	CBtObject* Btobject(CBone* srckey)
+	{
+		std::unordered_map<CBone*, CBtObject*>::iterator itrfind;
+		itrfind = m_btobject.find(srckey);
+		if (itrfind != m_btobject.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	}
+	std::unordered_map<double, int> Motmark(int srckey)
+	{
+		std::unordered_map<int, std::unordered_map<double, int>>::iterator itrfind;
+		itrfind = m_motmark.find(srckey);
+		if (itrfind != m_motmark.end()) {
+			return itrfind->second;
+		}
+		else {
+			return m_motmark[srckey];//無い場合は作成
+		}
+	}
+	bool Hasmotioncurve(int srckey)
+	{
+		std::unordered_map<int, bool>::iterator itrfind;
+		itrfind = m_hasmotioncurve.find(srckey);
+		if (itrfind != m_hasmotioncurve.end()) {
+			return itrfind->second;
+		}
+		else {
+			return false;
+		}
 	}
 public:
 	CRITICAL_SECTION m_CritSection_GetBefNext;

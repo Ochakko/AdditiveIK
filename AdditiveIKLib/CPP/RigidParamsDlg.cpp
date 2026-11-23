@@ -615,7 +615,7 @@ int CRigidParamsDlg::RigidElem2WndParam()
 
 
 	//ダイアログの数値はメニューで選択中のもの
-	m_model->SetCurrentRigidElem(m_reindexmap[m_model]);
+	m_model->SetCurrentRigidElem(Reindexmap(m_model));
 
 
 	CBone* curbone = m_model->GetBoneByID(m_curboneno);
@@ -811,10 +811,10 @@ int CRigidParamsDlg::RigidElem2WndParam()
 
 	//再生中、シミュレーション中への対応。元の状態に戻す。
 	if (g_previewFlag != 5) {
-		m_model->SetCurrentRigidElem(m_reindexmap[m_model]);
+		m_model->SetCurrentRigidElem(Reindexmap(m_model));
 	}
 	else {
-		m_model->SetCurrentRigidElem(m_rgdindexmap[m_model]);
+		m_model->SetCurrentRigidElem(Rgdindexmap(m_model));
 	}
 
 
@@ -1652,14 +1652,14 @@ int CRigidParamsDlg::CreateRigidWnd()
 			}
 			});
 		m_thicknessDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_sphrateSlider) {
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_sphrateSlider) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
 					CBone* parentbone = curbone->GetParent(false);
 					if (parentbone && parentbone->IsSkeleton()) {
 						float val = (float)m_sphrateSlider->getValue();
 						int gid = -1;
-						m_model->SetSphrateDataReq(gid, m_reindexmap[m_model], curbone, val);
+						m_model->SetSphrateDataReq(gid, Reindexmap(m_model), curbone, val);
 						m_rigidWnd->callRewrite();						//再描画
 					}
 				}
@@ -1678,14 +1678,14 @@ int CRigidParamsDlg::CreateRigidWnd()
 			}
 			});
 		m_depthDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_boxzSlider) {
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_boxzSlider) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
 					CBone* parentbone = curbone->GetParent(false);
 					if (parentbone && parentbone->IsSkeleton()) {
 						float val = (float)m_boxzSlider->getValue();
 						int gid = -1;
-						m_model->SetBoxzrateDataReq(gid, m_reindexmap[m_model], curbone, val);
+						m_model->SetBoxzrateDataReq(gid, Reindexmap(m_model), curbone, val);
 						m_rigidWnd->callRewrite();						//再描画
 					}
 				}
@@ -1704,14 +1704,14 @@ int CRigidParamsDlg::CreateRigidWnd()
 			}
 			});
 		m_massDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_massSlider) {
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_massSlider) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
 					CBone* parentbone = curbone->GetParent(false);
 					if (parentbone && parentbone->IsSkeleton()) {
 						float val = (float)m_massSlider->getValue();
 						int gid = -1;
-						m_model->SetMassDataReq(gid, m_reindexmap[m_model], curbone, val);
+						m_model->SetMassDataReq(gid, Reindexmap(m_model), curbone, val);
 						m_rigidWnd->callRewrite();						//再描画
 					}
 				}
@@ -1743,7 +1743,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 			}
 			});
 		m_dumpingDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd) {
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
 					CBone* parentbone = curbone->GetParent(false);
@@ -1752,7 +1752,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						if (m_ldmpSlider && m_admpSlider) {
 							float ldmp = (float)m_ldmpSlider->getValue();
 							float admp = (float)m_admpSlider->getValue();
-							m_model->SetDmpDataReq(gid, m_reindexmap[m_model], curbone, ldmp, admp);
+							m_model->SetDmpDataReq(gid, Reindexmap(m_model), curbone, ldmp, admp);
 						}
 						m_rigidWnd->callRewrite();						//再描画
 					}
@@ -1798,7 +1798,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 			}
 			});
 		m_restitutionDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd &&
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd &&
 				m_restSlider && m_fricSlider) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
@@ -1807,7 +1807,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						float rest = (float)m_restSlider->getValue();
 						float fric = (float)m_fricSlider->getValue();
 						int gid = -1;
-						m_model->SetRestDataReq(gid, m_reindexmap[m_model], curbone, rest, fric);
+						m_model->SetRestDataReq(gid, Reindexmap(m_model), curbone, rest, fric);
 						m_rigidWnd->callRewrite();						//再描画
 					}
 				}
@@ -1844,7 +1844,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 			}
 			});
 		m_validDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_rigidskip) {
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_rigidskip) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
 					CBone* parentbone = curbone->GetParent(false);
@@ -1852,7 +1852,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						//int val = m_rigidskip->getValue() ? 1 : 0;
 						int val = m_rigidskip->getValue() ? 0 : 1;//!!!!!!!!GUIはValidでデータとしてはSkip
 						int gid = -1;
-						m_model->SetSkipflagDataReq(gid, m_reindexmap[m_model], curbone, val);
+						m_model->SetSkipflagDataReq(gid, Reindexmap(m_model), curbone, val);
 						m_model->SetBtObjectVec();//2024/06/16
 						m_rigidWnd->callRewrite();						//再描画
 					}
@@ -1880,7 +1880,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllSkipflagData(gid, m_reindexmap[m_model], skipflag);
+				m_model->SetAllSkipflagData(gid, Reindexmap(m_model), skipflag);
 			}
 			});
 
@@ -1900,14 +1900,14 @@ int CRigidParamsDlg::CreateRigidWnd()
 			}
 			});
 		m_forbidDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_forbidrot) {
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_forbidrot) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
 					CBone* parentbone = curbone->GetParent(false);
 					if (parentbone && parentbone->IsSkeleton()) {
 						int val = m_forbidrot->getValue() ? 1 : 0;
 						int gid = -1;
-						m_model->SetForbidrotDataReq(gid, m_reindexmap[m_model], curbone, val);
+						m_model->SetForbidrotDataReq(gid, Reindexmap(m_model), curbone, val);
 						m_rigidWnd->callRewrite();						//再描画
 					}
 				}
@@ -1927,19 +1927,19 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllForbidrotData(gid, m_reindexmap[m_model], validflag);
+				m_model->SetAllForbidrotData(gid, Reindexmap(m_model), validflag);
 			}
 			});
 
 		//m_allrigidenableB->setButtonListener([=, this](){
 		//	if (m_model){
-		//		m_model->EnableAllRigidElem(m_reindexmap[m_model]);
+		//		m_model->EnableAllRigidElem(Reindexmap(m_model));
 		//	}
 		//	m_rigidWnd->callRewrite();						//再描画
 		//});
 		//m_allrigiddisableB->setButtonListener([=, this](){
 		//	if (m_model){
-		//		m_model->DisableAllRigidElem(m_reindexmap[m_model]);
+		//		m_model->DisableAllRigidElem(Reindexmap(m_model));
 		//	}
 		//	m_rigidWnd->callRewrite();						//再描画
 		//});
@@ -1964,14 +1964,14 @@ int CRigidParamsDlg::CreateRigidWnd()
 			m_rigidWnd->callRewrite();						//再描画
 			});
 		m_btforceDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_btforce) {
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_btforce) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
 					CBone* parentbone = curbone->GetParent(false);
 					if (parentbone && parentbone->IsSkeleton()) {
 						int val = m_btforce->getValue() ? 1 : 0;
 						int gid = -1;
-						m_model->SetBtforceDataReq(m_reindexmap[m_model], curbone, val);
+						m_model->SetBtforceDataReq(Reindexmap(m_model), curbone, val);
 						m_rigidWnd->callRewrite();						//再描画
 					}
 				}
@@ -1990,23 +1990,23 @@ int CRigidParamsDlg::CreateRigidWnd()
 		m_btgscSlider->setCursorListener([=, this]() {
 			if (m_model && m_rigidWnd && m_btgscSlider) {
 				float btgsc = (float)m_btgscSlider->getValue();
-				if (m_model && (m_reindexmap[m_model] >= 0)) {
-					REINFO tmpinfo = m_model->GetRigidElemInfo(m_reindexmap[m_model]);
+				if (m_model && (Reindexmap(m_model) >= 0)) {
+					REINFO tmpinfo = m_model->GetRigidElemInfo(Reindexmap(m_model));
 					tmpinfo.btgscale = btgsc;
-					m_model->SetRigidElemInfo(m_reindexmap[m_model], tmpinfo);
+					m_model->SetRigidElemInfo(Reindexmap(m_model), tmpinfo);
 				}
 				m_rigidWnd->callRewrite();						//再描画
 			}
 			});
 		m_gDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_btgSlider) {
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_btgSlider) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
 					CBone* parentbone = curbone->GetParent(false);
 					if (parentbone && parentbone->IsSkeleton()) {
 						float val = (float)m_btgSlider->getValue();
 						int gid = -1;
-						m_model->SetBtgDataReq(gid, m_reindexmap[m_model], curbone, val);
+						m_model->SetBtgDataReq(gid, Reindexmap(m_model), curbone, val);
 						m_rigidWnd->callRewrite();						//再描画
 					}
 				}
@@ -2024,14 +2024,14 @@ int CRigidParamsDlg::CreateRigidWnd()
 			}
 			});
 		m_colDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_colradio) {
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd && m_colradio) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
 					CBone* parentbone = curbone->GetParent(false);
 					if (parentbone && parentbone->IsSkeleton()) {
 						int val = m_colradio->getSelectIndex();
 						int gid = -1;
-						m_model->SetColtypeDataReq(gid, m_reindexmap[m_model], curbone, val);
+						m_model->SetColtypeDataReq(gid, Reindexmap(m_model), curbone, val);
 						m_rigidWnd->callRewrite();						//再描画
 					}
 				}
@@ -2051,7 +2051,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllColtypeData(gid, m_reindexmap[m_model], val);
+				m_model->SetAllColtypeData(gid, Reindexmap(m_model), val);
 			}
 			});
 
@@ -2066,7 +2066,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 			}
 			});
 		m_springDeeperB->setButtonListener([=, this]() {
-			if (m_model && (m_reindexmap[m_model] >= 0) && (m_curboneno >= 0) && m_rigidWnd &&
+			if (m_model && (Reindexmap(m_model) >= 0) && (m_curboneno >= 0) && m_rigidWnd &&
 				m_lkradio && m_akradio && m_lkSlider && m_akSlider) {
 				CBone* curbone = m_model->GetBoneByID(m_curboneno);
 				if (curbone) {
@@ -2077,7 +2077,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						float cuslk = (float)m_lkSlider->getValue();
 						float cusak = (float)m_akSlider->getValue();
 						int gid = -1;
-						m_model->SetKDataReq(gid, m_reindexmap[m_model], curbone, lindex, aindex, cuslk, cusak);
+						m_model->SetKDataReq(gid, Reindexmap(m_model), curbone, lindex, aindex, cuslk, cusak);
 						m_rigidWnd->callRewrite();						//再描画
 					}
 				}
@@ -2111,7 +2111,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllKData(gid, m_reindexmap[m_model], lindex, aindex, cuslk, cusak);
+				m_model->SetAllKData(gid, Reindexmap(m_model), lindex, aindex, cuslk, cusak);
 			}
 			});
 		m_restB->setButtonListener([=, this]() {
@@ -2129,7 +2129,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllRestData(gid, m_reindexmap[m_model], rest, fric);
+				m_model->SetAllRestData(gid, Reindexmap(m_model), rest, fric);
 			}
 			});
 		m_dmpB->setButtonListener([=, this]() {
@@ -2147,7 +2147,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllDmpData(gid, m_reindexmap[m_model], ldmp, admp);
+				m_model->SetAllDmpData(gid, Reindexmap(m_model), ldmp, admp);
 			}
 			});
 
@@ -2172,7 +2172,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 								coliids.push_back(curre->GetColiids(index1));
 							}
 							//int myselfflag = curre->GetMyselfflag();
-							m_model->SetColiidDataReq(m_reindexmap[m_model], curbone, groupid, coliids);// , myselfflag);
+							m_model->SetColiidDataReq(Reindexmap(m_model), curbone, groupid, coliids);// , myselfflag);
 						}
 					}
 				}
@@ -2198,7 +2198,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllMassData(gid, m_reindexmap[m_model], mass);
+				m_model->SetAllMassData(gid, Reindexmap(m_model), mass);
 			}
 			//		_ASSERT( 0 );
 			});
@@ -2216,7 +2216,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllSphrateData(gid, m_reindexmap[m_model], sphrate);
+				m_model->SetAllSphrateData(gid, Reindexmap(m_model), sphrate);
 			}
 			//		_ASSERT( 0 );
 			});
@@ -2234,7 +2234,7 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllBoxzrateData(gid, m_reindexmap[m_model], boxzrate);
+				m_model->SetAllBoxzrateData(gid, Reindexmap(m_model), boxzrate);
 			}
 			//		_ASSERT( 0 );
 			});
@@ -2252,13 +2252,13 @@ int CRigidParamsDlg::CreateRigidWnd()
 						gid = -1;
 					}
 				}
-				m_model->SetAllBtgData(gid, m_reindexmap[m_model], btg);
+				m_model->SetAllBtgData(gid, Reindexmap(m_model), btg);
 			}
 			});
 		m_btforceB->setButtonListener([=, this]() {
 			if (m_model && m_btforce) {
 				bool kinflag = m_btforce->getValue();
-				m_model->SetAllBtforceData(m_reindexmap[m_model], kinflag);
+				m_model->SetAllBtforceData(Reindexmap(m_model), kinflag);
 			}
 			});
 

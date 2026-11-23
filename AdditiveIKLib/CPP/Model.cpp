@@ -686,7 +686,7 @@ int CModel::InitParams(int srcrefposnum)
 	strcpy_s( m_defaultrename, MAX_PATH, "default_ref.ref" );
 	strcpy_s( m_defaultimpname, MAX_PATH, "default_imp.imp" );
 
-	m_rigidbone.clear();
+	//m_rigidbone.clear();
 	//m_btg = -1.0f;
 	m_fbxobj.clear();
 	m_btWorld = 0;
@@ -1445,7 +1445,7 @@ int CModel::LoadFBX(int skipdefref, ID3D12Device* pdev, const WCHAR* wfile, cons
 		else {
 			bool boneflag = false;
 			for (int index0 = 0; index0 < chklistsize; index0++) {
-				CBone* chkbone = m_bonelist[index0];
+				CBone* chkbone = Bonelist(index0);
 				if ((chkbone != nullptr) && (chkbone->IsSkeleton())) {
 					SetNoBoneFlag(false);
 					boneflag = true;
@@ -1468,7 +1468,7 @@ int CModel::LoadFBX(int skipdefref, ID3D12Device* pdev, const WCHAR* wfile, cons
 
 	//CreateExtendBoneReq(m_topbone);
 
-_ASSERT(m_bonelist[0]);
+_ASSERT(Bonelist(0));
 
 	if (GetNoBoneFlag() == false) {
 		CreateBoneUpdateMatrix();
@@ -1494,7 +1494,7 @@ _ASSERT(m_bonelist[0]);
 
 
 	DbgOut(L"fbx bonenum %d\r\n", (int)m_bonelist.size());
-	_ASSERT(m_bonelist[0]);
+	_ASSERT(Bonelist(0));
 
 
 
@@ -1575,7 +1575,7 @@ _ASSERT(m_bonelist[0]);
 	//}
 
 
-	_ASSERT(m_bonelist[0]);
+	_ASSERT(Bonelist(0));
 
 	//m_ktime0.SetTime(0, 0, 0, 1, 0, pScene->GetGlobalSettings().GetTimeMode());
 //	m_ktime0.SetSecondDouble( 1.0 / 300.0 );
@@ -1611,7 +1611,7 @@ _ASSERT(m_bonelist[0]);
 		int chkret = CreateChkInView();
 		_ASSERT(chkret == 0);
 
-		_ASSERT(m_bonelist[0]);
+		_ASSERT(Bonelist(0));
 
 		unordered_map<int, CBone*>::iterator itrbone;
 		for (itrbone = m_bonelist.begin(); itrbone != m_bonelist.end(); itrbone++) {
@@ -4493,7 +4493,7 @@ int CModel::GetSymBoneNo( int srcboneno, int* dstboneno, int* existptr )
 {
 	*existptr = 0;
 
-	CBone* srcbone = m_bonelist[ srcboneno ];
+	CBone* srcbone = Bonelist(srcboneno);
 	if( !srcbone ){
 		*dstboneno = -1;
 		return 0;
@@ -5072,7 +5072,7 @@ int CModel::CollisionNoBoneObj_Mouse( UIPICKINFO* pickinfo, const char* objnamep
 	//当たったら１、当たらなかったら０を返す。エラーも０を返す。
 	//マニピュレータピック用
 
-	CMQOObject* curobj = m_objectname[ objnameptr ];
+	CMQOObject* curobj = Objectname(objnameptr);
 	if( !curobj ){
 		_ASSERT( 0 );
 		return 0;
@@ -5172,7 +5172,7 @@ int CModel::CalcMouseGlobalRay(UIPICKINFO* pickinfo, ChaVector3* startptr, ChaVe
 int CModel::TransformBone( int winx, int winy, int srcboneno, ChaVector3* worldptr, ChaVector3* screenptr, ChaVector3* dispptr )
 {					
 	CBone* curbone;
-	curbone = m_bonelist[ srcboneno ];
+	curbone = Bonelist(srcboneno);
 	if (curbone && curbone->IsSkeleton()){
 		*worldptr = curbone->GetChildWorld();
 		ChaMatrix mWVP;
@@ -8203,7 +8203,7 @@ void CModel::CreateIndexedMotionPoint(int srcmotid, double srcanimleng, int* per
 //						char bonename2[256];
 //						strcpy_s(bonename2, 256, pNode->GetName());
 //						TermJointRepeats(bonename2);
-//						CBone* curbone = m_bonename[(char*)bonename2];
+//						CBone* curbone = Bonename((char*)bonename2);
 //						if (curbone) {
 //							int threadcount;
 //							int bonenointhread;
@@ -8790,7 +8790,7 @@ void CModel::SetHasMotionCurveReq(FbxAnimLayer* mCurrentAnimLayer, CBone* srcbon
 //	//strcpy_s(bonename2, 256, clusterlink->GetName());
 //	strcpy_s(bonename2, 256, pNode->GetName());
 //	TermJointRepeats(bonename2);
-//	CBone* curbone = m_bonename[(char*)bonename2];
+//	CBone* curbone = Bonename((char*)bonename2);
 //
 //	WCHAR wname[256] = { 0L };
 //	::ZeroMemory(wname, sizeof(WCHAR) * 256);
@@ -8955,7 +8955,7 @@ int CModel::GetFBXSkin( FbxNodeAttribute *pAttrib, FbxNode* pNode )
 
 	FbxMesh *pMesh = (FbxMesh*)pAttrib;
 	CMQOObject* newobj = 0;
-	newobj = m_objectname[ pNode->GetName() ];
+	newobj = Objectname(pNode->GetName());
 	if( !newobj ){
 		_ASSERT( 0 );
 		return 1;
@@ -9015,7 +9015,7 @@ int CModel::GetFBXSkin( FbxNodeAttribute *pAttrib, FbxNode* pNode )
 				MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, bonename2, -1, wname, 256);
 				//			DbgOut( L"cluster (%d, %d), name : %s\r\n", i, j, wname );
 
-				CBone* curbone = m_bonename[(char*)bonename2];
+				CBone* curbone = Bonename((char*)bonename2);
 
 				if (curbone) {
 					int curclusterno = newobj->GetClusterSize();
@@ -9631,7 +9631,7 @@ void CModel::RenderBoneCircleReq(RenderContext* pRenderContext, CBtObject* srcbt
 //		return;
 //	}
 //
-//	FbxNode* pNode = m_bone2node[ curbone ];
+//	FbxNode* pNode = Bone2node(curbone);
 //
 //
 //
@@ -10018,7 +10018,7 @@ int CModel::DestroyBtObject()
 	}
 	m_topbt = 0;
 	m_btovec.clear();
-	m_rigidbone.clear();
+	//m_rigidbone.clear();
 
 	unordered_map<int,CBone*>::iterator itrbone;
 	for( itrbone = m_bonelist.begin(); itrbone != m_bonelist.end(); itrbone++ ){
@@ -10415,7 +10415,7 @@ int CModel::CreateBtObject(bool limitdegflag, int onfirstcreate )
 	//m_topbt->CreateObject(NULL, NULL, m_topbone, m_topbone->GetChild());
 
 
-	m_rigidbone.clear();
+	//m_rigidbone.clear();
 
 	CBone* topbone = GetTopBone(false);
 	if (topbone){
@@ -12043,7 +12043,7 @@ void CModel::FindBtObjectReq( CBtObject* srcbto, int srcboneno, CBtObject** ppre
 
 	if(srcbto->GetBone()){
 		CBone* curbone;
-		curbone = m_bonelist[ srcboneno ];
+		curbone = Bonelist(srcboneno);
 		if (curbone && (curbone->IsSkeleton())) {
 			CBone* parentbone;
 			parentbone = curbone->GetParent(false);
@@ -12082,7 +12082,7 @@ int CModel::SetLightFlag(bool srcflag)
 
 int CModel::SetDispFlag( const char* srcobjname, int srcflag )
 {
-	CMQOObject* curobj = m_objectname[ srcobjname ];
+	CMQOObject* curobj = Objectname(srcobjname);
 	if( curobj ){
 		curobj->SetDispFlag( srcflag );
 	}
@@ -13548,7 +13548,7 @@ int CModel::IKRotateUnderIK(bool limitdegflag, int wallscrapingikflag, CEditRang
 
 	SetIKTargetVec();
 
-	CBone* firstbone = m_bonelist[srcboneno];
+	CBone* firstbone = Bonelist(srcboneno);
 	if (!firstbone) {
 		_ASSERT(0);
 		////g_underIKRot = false;//2023/01/14 parent limited or not
@@ -13882,7 +13882,7 @@ int CModel::IKRotatePostIK(bool limitdegflag, int wallscrapingikflag, CEditRange
 	ChaCalcFunc chacalcfunc;
 
 
-	CBone* firstbone = m_bonelist[srcboneno];
+	CBone* firstbone = Bonelist(srcboneno);
 	if (!firstbone) {
 		_ASSERT(0);
 		//g_underIKRot = false;//2023/01/14 parent limited or not
@@ -14029,7 +14029,7 @@ int CModel::IKRotate(bool limitdegflag, int wallscrapingikflag, CEditRange* erpt
 {
 	ChaCalcFunc chacalcfunc;
 
-	CBone* firstbone = m_bonelist[ srcboneno ];
+	CBone* firstbone = Bonelist(srcboneno);
 	if( !firstbone ){
 		_ASSERT( 0 );
 		//g_underIKRot = false;//2023/01/14 parent limited or not
@@ -14219,7 +14219,7 @@ int CModel::IKRotate(bool limitdegflag, int wallscrapingikflag, CEditRange* erpt
 						//curmotinfo->curframeから最後までcurmotinfo->curframeの姿勢を適用
 						int tolast;
 						for (tolast = (int)GetCurrentFrame() + 1; tolast < curframeleng; tolast++) {
-							(m_bonelist[0])->PasteRotReq(limitdegflag, curmotid, GetCurrentFrame(), tolast);
+							(Bonelist(0))->PasteRotReq(limitdegflag, curmotid, GetCurrentFrame(), tolast);
 						}
 					}
 				}
@@ -15493,7 +15493,7 @@ int CModel::RigControl(bool limitdegflag, int wallscrapingikflag, int depthcnt, 
 	double startframe, endframe, applyframe;
 	erptr->GetRange(&keynum, &startframe, &endframe, &applyframe);
 
-	CBone* curbone = m_bonelist[srcboneno];
+	CBone* curbone = Bonelist(srcboneno);
 	if (!curbone){
 		//g_underIKRot = false;//2023/01/14 parent limited or not
 		return 0;
@@ -15851,7 +15851,7 @@ int CModel::RigControlUnderRig(bool limitdegflag, int wallscrapingikflag, int de
 	applyframe = RoundingTime(applyframe);
 
 
-	CBone* curbone = m_bonelist[srcboneno];
+	CBone* curbone = Bonelist(srcboneno);
 	if (!curbone) {
 		//g_underIKRot = false;//2023/01/14 parent limited or not
 		return -1;
@@ -16169,7 +16169,7 @@ int CModel::RigControlFootRig(bool limitdegflag, int wallscrapingikflag, int dep
 	}
 
 
-	CBone* curbone = m_bonelist[srcboneno];
+	CBone* curbone = Bonelist(srcboneno);
 	if (!curbone) {
 		//g_underIKRot = false;//2023/01/14 parent limited or not
 		SetUnderFootRig(false);
@@ -16455,7 +16455,7 @@ int CModel::RigControlPostRig(bool limitdegflag, int wallscrapingikflag, int dep
 	roundingendframe = RoundingTime(endframe);
 	roundingapplyframe = RoundingTime(applyframe);
 
-	CBone* curbone = m_bonelist[srcboneno];
+	CBone* curbone = Bonelist(srcboneno);
 	if (!curbone) {
 		//g_underIKRot = false;//2023/01/14 parent limited or not
 		return 0;
@@ -18410,7 +18410,7 @@ int CModel::IKRotateAxisDeltaUnderIK(
 	applyframe = RoundingTime(applyframe);
 
 
-	CBone* curbone = m_bonelist[srcboneno];
+	CBone* curbone = Bonelist(srcboneno);
 	if (!curbone) {
 		//g_underIKRot = false;//2023/01/14 parent limited or not
 		s_undercalling = false;
@@ -18763,7 +18763,7 @@ int CModel::IKRotateAxisDeltaPostIK(
 	applyframe = RoundingTime(applyframe);
 
 
-	CBone* curbone = m_bonelist[srcboneno];
+	CBone* curbone = Bonelist(srcboneno);
 	if (!curbone) {
 		//g_underIKRot = false;//2023/01/14 parent limited or not
 		return 0;
@@ -18936,7 +18936,7 @@ int CModel::IKRotateAxisDelta(bool limitdegflag, int wallscrapingikflag,
 	double startframe, endframe, applyframe;
 	erptr->GetRange(&keynum, &startframe, &endframe, &applyframe);
 
-	CBone* curbone = m_bonelist[srcboneno];
+	CBone* curbone = Bonelist(srcboneno);
 	if (!curbone){
 		//g_underIKRot = false;//2023/01/14 parent limited or not
 		return 0;
@@ -19452,7 +19452,7 @@ int CModel::FKBoneTra(
 		return 1;
 	}
 
-	CBone* firstbone = m_bonelist[srcboneno];
+	CBone* firstbone = Bonelist(srcboneno);
 	if (!firstbone) {
 		_ASSERT(0);
 		return 1;
@@ -19573,7 +19573,7 @@ int CModel::FKBoneTraUnderFK(
 		return 1;
 	}
 
-	CBone* firstbone = m_bonelist[srcboneno];
+	CBone* firstbone = Bonelist(srcboneno);
 	if (!firstbone) {
 		_ASSERT(0);
 		return 1;
@@ -19703,7 +19703,7 @@ int CModel::FKBoneTraPostFK(
 		return 1;
 	}
 
-	CBone* firstbone = m_bonelist[srcboneno];
+	CBone* firstbone = Bonelist(srcboneno);
 	if (!firstbone) {
 		_ASSERT(0);
 		return 1;
@@ -20016,7 +20016,7 @@ int CModel::FKBoneScale(bool limitdegflag, int wallscrapingikflag,
 		return 1;
 	}
 
-	CBone* firstbone = m_bonelist[srcboneno];
+	CBone* firstbone = Bonelist(srcboneno);
 	if (!firstbone) {
 		_ASSERT(0);
 		return 1;
@@ -20144,7 +20144,7 @@ int CModel::ImpulseBoneRagdoll(int onlyoneflag, CEditRange* erptr, int srcboneno
 		return 1;
 	}
 
-	CBone* firstbone = m_bonelist[srcboneno];
+	CBone* firstbone = Bonelist(srcboneno);
 	if (!firstbone){
 		_ASSERT(0);
 		return 1;
@@ -20605,7 +20605,7 @@ int CModel::AddBoneMotMark( OWP_Timeline* owpTimeline, int curboneno, int curlin
 	int curmotid = GetCurrentMotID();
 	int curframeleng = IntTime(GetCurrentMotLeng());
 
-	CBone* curbone = m_bonelist[ curboneno ];
+	CBone* curbone = Bonelist(curboneno);
 	if( curbone && (curbone->IsSkeleton())){
 		curbone->AddBoneMotMark( curmotid, owpTimeline, curlineno, startframe, endframe, flag );
 	}
@@ -21931,10 +21931,11 @@ int CModel::CreateLoadFbxAnim(FbxScene* pscene)
 		maxbonenuminthread = 1;
 	}
 
-	for (bonecount = 0; bonecount < bonenum; bonecount++) {
-		CBone* curbone = m_bonelist[bonecount];
+	bonecount = 0;
+	unordered_map<int, CBone*>::iterator itrbone;
+	for (itrbone = m_bonelist.begin(); itrbone != m_bonelist.end(); itrbone++) {
+		CBone* curbone = itrbone->second;
 		FbxNode* pNode = FindNodeByBone(curbone);
-
 
 		//カメラとカメラを子供に持つeNullについては、AddMotionPointする目的で対象に加える
 		//ボーンモーション読込時にカメラもAddMotionPointしておかないと
@@ -21964,7 +21965,9 @@ int CModel::CreateLoadFbxAnim(FbxScene* pscene)
 				}
 
 				befthreadcount = threadcount;
-			}
+
+				bonecount++;
+			}	
 		}
 	}
 
@@ -22025,7 +22028,7 @@ int CModel::CreateBoneUpdateMatrix()
 	//Sleep(100);
 
 
-	if (m_bonelist[0] == NULL) {
+	if (Bonelist(0) == nullptr) {
 		_ASSERT(0);
 		return 1;
 	}
@@ -22062,8 +22065,10 @@ int CModel::CreateBoneUpdateMatrix()
 		maxbonenuminthread = 1;
 	}
 
-	for (bonecount = 0; bonecount < bonenum; bonecount++) {
-		CBone* curbone = m_bonelist[bonecount];
+	bonecount = 0;
+	unordered_map<int, CBone*>::iterator itrbone;
+	for (itrbone = m_bonelist.begin(); itrbone != m_bonelist.end(); itrbone++) {
+		CBone* curbone = itrbone->second;
 		if (curbone && (curbone->IsSkeleton() || curbone->IsCamera())) {
 			CThreadingUpdateMatrix* curupdate = newthreads + threadcount;
 
@@ -22090,6 +22095,8 @@ int CModel::CreateBoneUpdateMatrix()
 			}
 
 			befthreadcount = threadcount;
+
+			bonecount++;
 		}
 	}
 
@@ -22153,7 +22160,7 @@ int CModel::CreateCalcEulThreads()
 	DestroyCalcEulThreads();
 	//Sleep(100);
 
-	if (m_bonelist[0] == NULL) {
+	if (Bonelist(0) == nullptr) {
 		_ASSERT(0);
 		return 1;
 	}
@@ -22181,8 +22188,9 @@ int CModel::CreateCalcEulThreads()
 	//int threadcount = 0;
 	//int bonecount;
 	//int bonenum = (int)m_bonelist.size();
-	//for (bonecount = 0; bonecount < bonenum; bonecount++) {
-	//	CBone* curbone = m_bonelist[bonecount];
+	//unordered_map<int, CBone*>::iterator itrbone;
+	//for (itrbone = m_bonelist.begin(); itrbone != m_bonelist.end(); itrbone++) {
+	//	CBone* curbone = itrbone->second;
 	//	if (curbone && curbone->IsSkeleton()) {
 	//		CThreadingCalcEul* curupdate = m_CalcEulThreads + threadcount;
 	//
@@ -22206,8 +22214,10 @@ int CModel::CreateCalcEulThreads()
 		maxbonenuminthread = 1;
 	}
 
-	for (bonecount = 0; bonecount < bonenum; bonecount++) {
-		CBone* curbone = m_bonelist[bonecount];
+	bonecount = 0;
+	unordered_map<int, CBone*>::iterator itrbone;
+	for (itrbone = m_bonelist.begin(); itrbone != m_bonelist.end(); itrbone++) {
+		CBone* curbone = itrbone->second;
 		if (curbone && (curbone->IsSkeleton() || curbone->IsNullAndChildIsCamera())) {
 			CThreadingCalcEul* curupdate = m_CalcEulThreads + threadcount;
 
@@ -22234,6 +22244,8 @@ int CModel::CreateCalcEulThreads()
 			}
 
 			befthreadcount = threadcount;
+
+			bonecount++;
 		}
 	}
 
@@ -22288,7 +22300,7 @@ int CModel::CreatePostIKThreads()
 	Sleep(100);
 
 
-	if (m_bonelist[0] == NULL) {
+	if (Bonelist(0) == nullptr) {
 		_ASSERT(0);
 		return 1;
 	}
@@ -22321,8 +22333,9 @@ int CModel::CreatePostIKThreads()
 
 
 
-	//for (bonecount = 0; bonecount < bonenum; bonecount++) {
-	//	CBone* curbone = m_bonelist[bonecount];
+	//unordered_map<int, CBone*>::iterator itrbone;
+	//for (itrbone = m_bonelist.begin(); itrbone != m_bonelist.end(); itrbone++) {
+	//	CBone* curbone = itrbone->second;
 	//	if (curbone && (curbone->IsSkeleton() || curbone->IsCamera())) {
 	//		CThreadingUpdateMatrix* curupdate = m_boneupdatematrix + threadcount;
 
@@ -22467,7 +22480,7 @@ int CModel::CreateInitMpThreads()
 	//Sleep(100);
 
 
-	if (m_bonelist[0] == NULL) {
+	if (Bonelist(0) == nullptr) {
 		_ASSERT(0);
 		return 1;
 	}
@@ -22499,8 +22512,9 @@ int CModel::CreateInitMpThreads()
 
 
 
-	//for (bonecount = 0; bonecount < bonenum; bonecount++) {
-	//	CBone* curbone = m_bonelist[bonecount];
+	//unordered_map<int, CBone*>::iterator itrbone;
+	//for (itrbone = m_bonelist.begin(); itrbone != m_bonelist.end(); itrbone++) {
+	//	CBone* curbone = itrbone->second;
 	//	if (curbone && (curbone->IsSkeleton() || curbone->IsCamera())) {
 	//		CThreadingUpdateMatrix* curupdate = m_boneupdatematrix + threadcount;
 
@@ -22645,7 +22659,7 @@ int CModel::CreateRetargetThreads()
 	//Sleep(100);
 
 
-	if (m_bonelist[0] == NULL) {
+	if (Bonelist(0) == nullptr) {
 		_ASSERT(0);
 		return 1;
 	}
@@ -22784,7 +22798,7 @@ int CModel::CreateFKTraThreads()
 	//Sleep(100);
 
 
-	if (m_bonelist[0] == NULL) {
+	if (Bonelist(0) == nullptr) {
 		_ASSERT(0);
 		return 1;
 	}
@@ -22921,7 +22935,7 @@ int CModel::CreateCopyW2LWThreads()
 	//Sleep(100);
 
 
-	if (m_bonelist[0] == NULL) {
+	if (Bonelist(0) == nullptr) {
 		_ASSERT(0);
 		return 1;
 	}
@@ -23400,21 +23414,7 @@ void CModel::FindNodeOnLoadByNameReq(CNodeOnLoad* srcnodeonload, const char* src
 
 FbxNode* CModel::FindNodeByBone(CBone* srcbone)
 {
-	if (srcbone) {
-		FbxNode* retnode = 0;
-		unordered_map<CBone*, FbxNode*>::iterator itrnode;
-		itrnode = m_bone2node.find(srcbone);
-		if (itrnode != m_bone2node.end()) {
-			retnode = itrnode->second;
-			return retnode;
-		}
-		else {
-			return 0;
-		}
-	}
-	else {
-		return 0;
-	}
+	return Bone2node(srcbone);
 }
 
 CBone* CModel::FindBoneByNode(FbxNode* srcnode)
@@ -24570,11 +24570,9 @@ int CModel::SetDispGroupGUI(std::vector<OrgWinGUI::OWP_CheckBoxA*>& checkboxvec,
 	checkboxvec.clear();
 	mqoobjvec.clear();
 
-	int objnum = (int)m_objno2digelem.size();
-	int objno;
-	for (objno = 0; objno < objnum; objno++) {
-		DISPGROUPELEM digelem = m_objno2digelem[objno];
-	
+	std::unordered_map<int, DISPGROUPELEM>::iterator itrelem;
+	for (itrelem = m_objno2digelem.begin(); itrelem != m_objno2digelem.end(); itrelem++) {
+		DISPGROUPELEM digelem = itrelem->second;
 		if (digelem.pNode) {
 			char meshnameA[256] = { 0 };
 			strcpy_s(meshnameA, 256, digelem.pNode->GetName());
@@ -24611,18 +24609,28 @@ int CModel::MakeDispGroupForRender()
 		m_dispgroup[groupindex].clear();
 	}
 
-
+	//2026/11/23
+	//わざと右辺でm_objno2digielem[]を使用　規定個数エントリーを作るため
 	for (groupindex = 0; groupindex < MAXDISPGROUPNUM; groupindex++) {
 		int objnum = (int)m_objno2digelem.size();
 		int objno;
 		for (objno = 0; objno < objnum; objno++) {
-			DISPGROUPELEM digelem = m_objno2digelem[objno];
+			DISPGROUPELEM digelem = m_objno2digelem[objno];//わざと右辺で[]を使用　無い場合は作成して返す
 
 			if (digelem.mqoobject && (digelem.groupno == (groupindex + 1))) {//2024/01/20 eNullは除外
 				m_dispgroup[groupindex].push_back(digelem);
 			}
 		}
 	}
+
+	//以下では規定個数分作成されない
+	//std::unordered_map<int, DISPGROUPELEM>::iterator itrelem;
+	//for (itrelem = m_objno2digelem.begin(); itrelem != m_objno2digelem.end(); itrelem++) {
+	//	DISPGROUPELEM digelem = itrelem->second;
+	//	if (digelem.mqoobject && (digelem.groupno == (groupindex + 1))) {//2024/01/20 eNullは除外
+	//		m_dispgroup[groupindex].push_back(digelem);
+	//	}
+	//}
 
 	return 0;
 }

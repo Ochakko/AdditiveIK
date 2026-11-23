@@ -1874,28 +1874,23 @@ int CBone::DeleteMotion( int srcmotid )
 	//削除によりm_motionkeyに空きが出来るがmotidは変わらない
 	//#######################################################
 
-	unordered_map<int, CMotionPoint*>::iterator itrmp;
-	//itrmp = m_motionkey.find( srcmotid - 1 );//2021/08/26
-	itrmp = m_motionkey.find(srcmotid);//2024/06/10
-	if( itrmp != m_motionkey.end() ){
-		CMotionPoint* topkey = itrmp->second;
-		if( topkey ){
-			CMotionPoint* curmp = topkey;
-			CMotionPoint* nextmp = 0;
-			while( curmp ){
-				nextmp = curmp->GetNext();
+	CMotionPoint* topkey = Motionkey(srcmotid);
+	if( topkey ){
+		CMotionPoint* curmp = topkey;
+		CMotionPoint* nextmp = 0;
+		while( curmp ){
+			nextmp = curmp->GetNext();
 
-				//delete curmp;
-				CMotionPoint::InvalidateMotionPoint(curmp);
+			//delete curmp;
+			CMotionPoint::InvalidateMotionPoint(curmp);
 
-				curmp = nextmp;
-			}
+			curmp = nextmp;
 		}
 	}
 
 	//m_motionkey.erase( itrmp );
 	//m_motionkey[srcmotid - 1] = 0;////2021/08/26 eraseするとアクセスするためのインデックスがsrcmotid - 1ではなくなる
-	m_motionkey[srcmotid] = 0;//2024/06/10
+	m_motionkey[srcmotid] = nullptr;//2024/06/10
 
 
 	std::unordered_map<int, vector<CMotionPoint*>>::iterator itrvecmpmap;

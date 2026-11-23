@@ -119,7 +119,28 @@ public:
 	{
 		m_convbonemap = srcmap;
 	};
-
+	CBone* Convbonemap(CBone* srckey)
+	{
+		std::unordered_map<CBone*, CBone*>::iterator itrfind;
+		itrfind = m_convbonemap.find(srckey);
+		if (itrfind != m_convbonemap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return nullptr;
+		}
+	};
+	int Bvhbone_bonenomap(int srckey)
+	{
+		std::unordered_map<int, int>::iterator itrfind;
+		itrfind = m_bvhbone_bonenomap.find(srckey);
+		if (itrfind != m_bvhbone_bonenomap.end()) {
+			return itrfind->second;
+		}
+		else {
+			return -1;
+		}
+	}
 private:
 	bool m_createdflag;
 	bool m_visible;

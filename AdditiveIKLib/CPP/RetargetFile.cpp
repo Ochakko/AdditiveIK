@@ -82,7 +82,7 @@ int CRetargetFile::WriteRetargetFile(WCHAR* srcpath, CModel* srcmodel, CModel* s
 	for( jointcnt = 0; jointcnt < jointnum; jointcnt++ ){
 		CBone* srcjoint = m_model->GetBoneByZeroBaseIndex(jointcnt);
 		if (srcjoint) {
-			CBone* bvhjoint = m_convbonemap[srcjoint];
+			CBone* bvhjoint = Convbonemap(srcjoint);
 			if (bvhjoint) {
 				const char* modeljointname = srcjoint->GetBoneName();
 				const char* bvhjointname = bvhjoint->GetBoneName();

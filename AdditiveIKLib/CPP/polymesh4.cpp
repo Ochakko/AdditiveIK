@@ -651,11 +651,19 @@ int CPolyMesh4::DumpInfBone( CMQOObject* srcobj, unordered_map<int,CBone*>& srcb
 			int boneno = curie->boneno;
 			float dispinf = curie->dispinf;
 
-			CBone* curbone = srcbonelist[ boneno ];
-			_ASSERT( curbone );
-			if (curbone){
-				DbgOut(L"\tinfno %d, bonename %s, dispinf %f\r\n",
-					infno, curbone->GetWBoneName(), dispinf);
+			unordered_map<int, CBone*>::iterator itrfind;
+			itrfind = srcbonelist.find(boneno);
+			if (itrfind != srcbonelist.end()) {
+				CBone* curbone = srcbonelist[boneno];
+				_ASSERT(curbone);
+				if (curbone) {
+					DbgOut(L"\tinfno %d, bonename %s, dispinf %f\r\n",
+						infno, curbone->GetWBoneName(), dispinf);
+				}
+			}
+			else {
+				DbgOut(L"\tinfno %d, bonename ## UNKNOWN ##, dispinf %f\r\n",
+					infno, dispinf);
 			}
 		}
 	}
