@@ -1714,7 +1714,11 @@ int CChaFile::ReadChara(bool limitdegflag, int charanum, int characnt,
 	//int skipdefref = 0;//CModel::LoadFBXでCreateRigidElemReqを呼ぶ必要がある。FBXだけ読み込んでいる状態でdefault_refが必要。
 	CModel* newmodel = 0;
 	bool callfromcha = true;
-	newmodel = (this->m_FbxFunc)(callfromcha, (characnt == (charanum - 1)), skipdefref, inittimeline, ikstopname, (grassflag == 1), 
+	bool dorefreshtl = false;//2026/11/28 PostOpenChaFile()内からOnModelMenu(), OnAnimMenu()が呼ばれるのでここではfalse.
+	newmodel = (this->m_FbxFunc)(callfromcha, 
+		//(characnt == (charanum - 1)), 
+		dorefreshtl,//2026/11/28
+		skipdefref, inittimeline, ikstopname, (grassflag == 1), 
 		setobjboundingblocknum, setrefposmaxnum);
 	
 	if (!newmodel) {

@@ -1215,7 +1215,7 @@ public:
 
 	int Retarget(CModel* srcbvhmodel, ChaMatrix smatView, ChaMatrix smatProj,
 		std::unordered_map<CBone*, CBone*>& sconvbonemap,
-		int (*srcAddMotionFunc)(const WCHAR* wfilename, double srcmotleng));
+		int (*srcAddMotionFunc)(const WCHAR* wfilename, double srcmotleng, CModel* srcBvhModel));
 
 	int CreateMaterialTexture();
 
@@ -1267,6 +1267,10 @@ public:
 		int (*srcOnAddMotion)(int srcmotid, bool dorefreshtl),
 		int (*srcOnAnimMenu)(bool dorefreshflag, int selindex, int saveundoflag), 
 		void (*srcOnRenderNowLoading)());
+	int RegistMotionIndex(int srcaddcount, int srcmotid, char* srcmotname);
+	void InitMotionIndex();
+	int GetMaxCount_MotID2ArrayIndex();
+
 
 private:
 	int InitParams(int srcrefposnum);

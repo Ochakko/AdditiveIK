@@ -1,6 +1,17 @@
 AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
+2026/11/28
+　モーション番号表引き用のmapの初期化とセット
+　　InitMotionIndex()
+　　RegistMotionIndex()
+　　
+　モーション名修正
+　　リターゲット時にはリターゲット元のfbxファイル名をモーション名に含めるように.
+　　モーション作成時間は違いを識別しにくいので、通し番号に変更
+　　
+　カメラアニメが無い場合にもカメラパネルは表示されるように.
+　
 2026/11/23
 　std::mapの使い方を修正
 　　キーが存在しない場合にエントリーを作るか作らないかで処理分け

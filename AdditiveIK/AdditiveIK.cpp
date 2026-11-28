@@ -2717,7 +2717,7 @@ static int RotAxis(HWND hDlgWnd);
 static int EraseKeyList();
 static int DestroyTimeLine(int dellist);
 static int AddTimeLine(int newmotid, bool dorefreshtl);
-static int AddMotion(const WCHAR* wfilename, double srcleng = 0.0);
+static int AddMotion(const WCHAR* wfilename, double srcleng, CModel* srcBvhModel);
 static int OnCameraMenu(bool dorefreshflag, int selindex, int saveundoflag = 1);
 static int OnAnimMenu(bool dorefreshflag, int selindex, int saveundoflag = 1);
 static int OnRgdMorphMenu(int selindex);
@@ -10743,7 +10743,7 @@ CModel* OpenMQOFile()
 	CalcTotalBound();
 
 
-	CallF(AddMotion(0), return 0);
+	CallF(AddMotion(newmodel->GetFileName(), 0.0, newmodel), return 0);
 
 	if (g_chascene) {
 		g_chascene->SetTimelineArray(mindex, s_tlarray);
@@ -10786,7 +10786,7 @@ int SetCameraModel()
 
 	//2024/06/23
 	//新しくファイルを追加読込してカメラモデルが変わった場合　カメラパネル作成し直し
-	if (savecameramodel != g_chacamera.GetCameraAnimModel()) {
+	if ((g_chacamera.GetCameraAnimModel() != nullptr) && (savecameramodel != g_chacamera.GetCameraAnimModel())) {
 		DispCameraPanel();
 	}
 
@@ -11203,7 +11203,7 @@ CModel* OpenFBXFile(bool callfromcha, bool dorefreshtl, int skipdefref, int init
 	int motnum = GetCurrentModel()->GetMotInfoSize();
 	//if ((motnum == 0) && (GetCurrentModel()->GetNoBoneFlag() == false)) {
 	if (motnum == 0) {
-		CallF(AddMotion(0), return 0);//モーション無しfbxを読み込んだ場合のInitMP呼び出しでモーションポイント作成
+		CallF(AddMotion(newmodel->GetFileName(), 0.0, newmodel), return 0);//モーション無しfbxを読み込んだ場合のInitMP呼び出しでモーションポイント作成
 		if (g_chascene) {
 			g_chascene->SetTimelineArray(mindex, s_tlarray);
 			g_chascene->SetLineno2Boneno(mindex, s_lineno2boneno, s_boneno2lineno);
@@ -12742,28 +12742,25 @@ int DispCameraPanel()
 	}
 
 	CreateCameraPanel();
-	if (!s_camerapanel.panel || !(s_camerapanel.panel->getHWnd())) {
-		return 0;
-	}
+	if ((s_camerapanel.panel != nullptr) && !(s_camerapanel.panel->getHWnd() != NULL)) {
+		if (!savedispcamera) {
+			//s_camerapanel.panel->setListenMouse(false);
+			s_camerapanel.panel->setVisible(false);
+			s_dispcamera = false;
+			s_camerapanel.panel->setListenMouse(false);
+		}
+		else {
+			//s_camerapanel.panel->setListenMouse(true);
+			s_camerapanel.panel->setVisible(true);
+			s_dispcamera = true;
+			s_camerapanel.panel->callRewrite();
+			s_camerapanel.panel->setListenMouse(true);
 
-	if (!savedispcamera) {
-		//s_camerapanel.panel->setListenMouse(false);
-		s_camerapanel.panel->setVisible(false);
-		s_dispcamera = false;
-		s_camerapanel.panel->setListenMouse(false);
+			//RECT dlgrect;
+			//GetWindowRect(s_camerapanel.panel->getHWnd(), &dlgrect);
+			//SetCursorPos(dlgrect.left + 25, dlgrect.top + 10);
+		}
 	}
-	else {
-		//s_camerapanel.panel->setListenMouse(true);
-		s_camerapanel.panel->setVisible(true);
-		s_dispcamera = true;
-		s_camerapanel.panel->callRewrite();
-		s_camerapanel.panel->setListenMouse(true);
-
-		//RECT dlgrect;
-		//GetWindowRect(s_camerapanel.panel->getHWnd(), &dlgrect);
-		//SetCursorPos(dlgrect.left + 25, dlgrect.top + 10);
-	}
-
 
 	return 0;
 }
@@ -12845,8 +12842,11 @@ int EraseKeyList()
 	return 0;
 }
 
-int AddMotion(const WCHAR* wfilename, double srcmotleng)
+int AddMotion(const WCHAR* wfilename, double srcmotleng, CModel* srcBvhModel)
 {
+	//#####################################################
+	//2026/11/28 srcBvhModelはモーション名を付けるために使用する
+
 	if (!GetCurrentModel()) {
 		return 0;
 	}
@@ -12862,19 +12862,30 @@ int AddMotion(const WCHAR* wfilename, double srcmotleng)
 		return 0;
 	}
 
+	int motionnum = GetCurrentModel()->GetMotInfoSize();
+
 	char motionname[256];
 	ZeroMemory(motionname, 256);
-	SYSTEMTIME systime;
-	GetLocalTime(&systime);
-	sprintf_s(motionname, 256, "motion%u%u%u%u%u%u%u",
-		systime.wYear,
-		systime.wMonth,
-		systime.wDay,
-		systime.wHour,
-		systime.wMinute,
-		systime.wSecond,
-		systime.wMilliseconds
-	);
+	//SYSTEMTIME systime;
+	//GetLocalTime(&systime);
+	if (srcBvhModel == nullptr) {
+		//sprintf_s(motionname, 256, "motion%u%u%u%u%u%u%u",
+		//	systime.wYear,
+		//	systime.wMonth,
+		//	systime.wDay,
+		//	systime.wHour,
+		//	systime.wMinute,
+		//	systime.wSecond,
+		//	systime.wMilliseconds
+		//);
+		sprintf_s(motionname, 256, "motion_%04d", motionnum);
+	}
+	else {
+		//bhvmodelの名前をモーション名に付ける
+		WCHAR wmotionname[256] = { 0L };
+		swprintf_s(wmotionname, 256, L"%s_%04d", srcBvhModel->GetFileName(), motionnum);
+		WideCharToMultiByte(CP_ACP, 0, wmotionname, 256, motionname, 256, NULL, NULL);
+	}
 
 	int newmotid = -1;
 	double motleng;
@@ -12896,6 +12907,11 @@ int AddMotion(const WCHAR* wfilename, double srcmotleng)
 	//CallF( GetCurrentModel()->AddMotion( motionname, wfilename, motleng, &newmotid ), return 1 );
 	CallF(GetCurrentModel()->AddMotion(motionname, addwfilename, motleng, &newmotid), return 1);
 	//_ASSERT(0);
+
+	//2026/11/28
+	int maxcount = GetCurrentModel()->GetMaxCount_MotID2ArrayIndex();
+	int newaddcount = maxcount + 1;
+	CallF(GetCurrentModel()->RegistMotionIndex(newaddcount, newmotid, motionname), return 1);
 
 	GetCurrentModel()->CreateMotChangeHandlerIfNot();//2025/02/09 MOA用データ　モーションの増減に対応
 
@@ -13235,10 +13251,12 @@ int OnAnimMenu(bool dorefreshflag, int selindex, int saveundoflag)
 		s_owpLTimeline->selectClear();
 	}
 
-	DispModelPanel();
-	//refreshModelPanel();
-	DispMotionPanel();
-	DispCameraPanel();
+	if (dorefreshflag) {
+		DispModelPanel();
+		//refreshModelPanel();
+		DispMotionPanel();
+		DispCameraPanel();
+	}
 
 
 	SetMainWindowTitle();
@@ -13918,7 +13936,7 @@ int OnDelMotion(int delmenuindex, bool ondelbutton)//default : ondelbutton = fal
 
 	int newtlnum = (int)s_tlarray.size();
 	if (newtlnum == 0) {
-		AddMotion(L"forempty", 100.0);
+		AddMotion(L"forempty", 100.0, nullptr);
 	}
 
 	int saveundoflag = 0;
@@ -17518,22 +17536,27 @@ int CreateModelPanel()
 
 int DestroyCameraPanel()
 {
-	if (s_camerapanel.panel) {
-		s_camerapanel.panel->setVisible(false);
-		delete s_camerapanel.panel;
-		s_camerapanel.panel = 0;
+	if (s_camerapanel.panel == nullptr) {
+		return 0;
 	}
+
+	if (s_camerapanel.panel->getHWnd()) {
+		s_camerapanel.panel->setVisible(false);
+		s_camerapanel.panel->setListenMouse(false);
+	}
+
+
 	if (s_camerapanel.scroll) {
 		delete s_camerapanel.scroll;
-		s_camerapanel.scroll = 0;
+		s_camerapanel.scroll = nullptr;
 	}
 	if (s_camerapanel.radiobutton) {
 		delete s_camerapanel.radiobutton;
-		s_camerapanel.radiobutton = 0;
+		s_camerapanel.radiobutton = nullptr;
 	}
 	if (s_camerapanel.separator) {
 		delete s_camerapanel.separator;
-		s_camerapanel.separator = 0;
+		s_camerapanel.separator = nullptr;
 	}
 	if (!(s_camerapanel.delbutton.empty())) {
 		int buttonnum = (int)s_camerapanel.delbutton.size();
@@ -17542,6 +17565,13 @@ int DestroyCameraPanel()
 			delete s_camerapanel.delbutton[buttonno];
 		}
 	}
+
+	if (s_camerapanel.panel) {
+		//s_camerapanel.panel->setVisible(false);
+		delete s_camerapanel.panel;
+		s_camerapanel.panel = nullptr;
+	}
+
 	s_camerapanel.delbutton.clear();
 
 	s_camerapanel.modelindex = -1;
@@ -17638,9 +17668,10 @@ int CreateCameraPanel()
 		true,					//閉じられるか否か
 		true);					//サイズ変更の可否
 	if (s_camerapanel.panel) {
+		s_camerapanel.panel->setListenMouse(true);
+		s_camerapanel.panel->setVisible(true);
+
 		s_camerapanel.panel->setSizeMin(WindowSize(150, 150));		// 最小サイズを設定
-
-
 
 		if (g_chacamera.GetCameraAnimModel()) {
 			int cameracnt = 0;
@@ -17743,22 +17774,39 @@ int CreateCameraPanel()
 				return 1;
 			}
 
+
+
 		}
 		else {
 			//_ASSERT(0);
-			return 0;//g_chacamera.GetCameraAnimModel() == NULL : 0 return
+			
+			//2026/11/28
+			//カメラモデルが無い場合にも　スクロールウインドウをAddしておく　何かがAddされていることでパネルが表示される
+
+			//スクロールウインドウ
+			s_camerapanel.scroll = new OWP_ScrollWnd(L"CameraPanelScroll", true, 20);
+			if (!s_camerapanel.scroll) {
+				_ASSERT(0);
+				return 1;
+			}
+			//要素数が変わったときには指定し忘れないように！！！
+			s_camerapanel.scroll->setLineDataSize(cameranum + 3);
+			s_camerapanel.scroll->setSize(WindowSize(s_camerawindowwidth, s_camerawindowheight - 30));
+			s_camerapanel.panel->addParts(*(s_camerapanel.scroll));
+			s_camerapanel.panel->setPos(s_camerapanelpos);
+			s_camerapanel.scroll->setPos(WindowPos(0, 30));
 		}
 
 
 		if (s_camerapanel.panel) {
-			s_camerapanel.panel->setVisible(false);//作成中非表示
+			//s_camerapanel.panel->setVisible(false);//作成中非表示
 
 			s_camerapanel.panel->setCloseListener([]() {
-				if (g_chacamera.GetCameraAnimModel() != nullptr) {
+				//if (g_chacamera.GetCameraAnimModel() != nullptr) 
+				{
 					s_closecameraFlag = true;
 				}
 				});
-
 		}
 
 		if (g_chacamera.GetCameraAnimModel() != nullptr) {
@@ -17816,24 +17864,23 @@ int CreateCameraPanel()
 		s_rccamerapanel.bottom = s_camerapanelpos.y + s_camerawindowheight;
 		s_rccamerapanel.left = s_camerapanelpos.x;
 		s_rccamerapanel.right = s_camerapanelpos.x + s_camerawindowwidth;
+	}
 
-		if (g_4kresolution) {
-			//4K時は　フレーム組み込み表示
-			if (s_camerapanel.panel) {
-				s_camerapanel.panel->setVisible(true);
-			}
+	if (g_4kresolution) {
+		//4K時は　フレーム組み込み表示
+		if (s_camerapanel.panel != nullptr) {
+			s_camerapanel.panel->setVisible(true);
 			s_dispcamera = true;//!!!!!!!!!!!!!!!!! camerapanelのdispflag
 		}
 		else {
-			if (s_camerapanel.panel) {
-				s_camerapanel.panel->setVisible(false);
-			}
 			s_dispcamera = false;//!!!!!!!!!!!!!!!!! camerapanelのdispflag
 		}
 	}
 	else {
-		_ASSERT(0);
-		return 1;
+		if (s_camerapanel.panel != nullptr) {
+			s_camerapanel.panel->setVisible(false);
+			s_dispcamera = false;//!!!!!!!!!!!!!!!!! camerapanelのdispflag
+		}
 	}
 
 	return 0;
@@ -28678,7 +28725,9 @@ int OnFrameToolWnd()
 	}
 
 	if (s_newmotFlag == true) {
-		AddMotion(0);
+		if (GetCurrentModel() != nullptr) {
+			AddMotion(GetCurrentModel()->GetFileName(), 0.0, GetCurrentModel());
+		}
 		s_newmotFlag = false;
 	}
 

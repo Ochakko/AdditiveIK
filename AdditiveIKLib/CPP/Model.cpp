@@ -1066,6 +1066,39 @@ int CModel::LoadMQO( ID3D12Device* pdev, const WCHAR* wfile, const WCHAR* modelf
 	return 0;
 }
 
+int CModel::GetMaxCount_MotID2ArrayIndex()
+{
+	int maxcount = 0;
+	std::map<int, int>::iterator itrchk;
+	for (itrchk = m_MotID2ArrayIndex.begin(); itrchk != m_MotID2ArrayIndex.end(); itrchk++) {
+		int chkcount = itrchk->second;
+		if (chkcount > maxcount) {
+			maxcount = chkcount;
+		}
+	}
+	return maxcount;
+}
+
+int CModel::RegistMotionIndex(int srcaddcount, int srcmotid, char* srcmotname)
+{
+	if ((srcmotid <= 0) || (srcmotname == nullptr) || (srcaddcount < 0)) {
+		_ASSERT(0);
+		return 1;
+	}
+
+	m_ArrayIndex2MotID[srcaddcount] = srcmotid;
+	m_MotID2ArrayIndex[srcmotid] = srcaddcount;
+	m_Name2MotID[srcmotname] = srcmotid;
+
+	return 0;
+}
+void CModel::InitMotionIndex()
+{
+	m_ArrayIndex2MotID.clear();
+	m_MotID2ArrayIndex.clear();
+	m_Name2MotID.clear();
+}
+
 int CModel::AddMotionOnLoadFbxFile(bool dorefreshtl, 
 	int (*srcOnAddMotion)(int srcmotid, bool dorefreshtl),
 	int (*srcOnAnimMenu)(bool dorefreshflag, int selindex, int saveundoflag),
@@ -1077,6 +1110,8 @@ int CModel::AddMotionOnLoadFbxFile(bool dorefreshtl,
 		return 1;
 	}
 
+	InitMotionIndex();
+
 	{
 		int addcount = 0;
 		int lastmotid = -1;
@@ -1084,9 +1119,7 @@ int CModel::AddMotionOnLoadFbxFile(bool dorefreshtl,
 		for (itrmotinfo = m_motinfo.begin(); itrmotinfo != m_motinfo.end();) {//){ itrmotinfo++) {
 			MOTINFO* currentmi = itrmotinfo->second;
 			if (currentmi && (currentmi->motid > 0)) {
-				m_ArrayIndex2MotID[addcount] = currentmi->motid;
-				m_MotID2ArrayIndex[currentmi->motid] = addcount;
-				m_Name2MotID[currentmi->motname] = currentmi->motid;
+				RegistMotionIndex(addcount, currentmi->motid, currentmi->motname);
 			}
 			else {
 				//存在しないときにエントリーを作ると　モーション数に数えられてしまうので　以下をコメントアウト
@@ -24718,7 +24751,7 @@ int CModel::SetLaterTransparentVec(std::vector<std::wstring> srclatervec)
 
 int CModel::Retarget(CModel* srcbvhmodel, ChaMatrix smatView, ChaMatrix smatProj,
 	std::unordered_map<CBone*, CBone*>& sconvbonemap,
-	int (*srcAddMotionFunc)(const WCHAR* wfilename, double srcmotleng))
+	int (*srcAddMotionFunc)(const WCHAR* wfilename, double srcmotleng, CModel* srcBvhModel))
 {
 
 	//retargetは　unlimitedに対して行い　unlimitedにセットする
@@ -24761,7 +24794,7 @@ int CModel::Retarget(CModel* srcbvhmodel, ChaMatrix smatView, ChaMatrix smatProj
 
 
 		//AddMotion内部でSetCurrentMotionされる
-		(srcAddMotionFunc)(0, motleng);//model側のaddmotion　model側のSetCurrentMotionもされる
+		(srcAddMotionFunc)(0, motleng, srcbvhmodel);//model側のaddmotion　model側のSetCurrentMotionもされる
 
 		//(srcInitCurMotionFunc)(0, 0);//CModel::AddMotionで初期化することにしたのでコメントアウト　2022/08/28
 
