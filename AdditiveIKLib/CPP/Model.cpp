@@ -20314,16 +20314,17 @@ int CModel::SaveUndoMotion(UNDOSELECT srcundoselect,
 
 
 	//2023/10/27 1.2.0.27 RC5 : LimitDegCheckBoxFlag == true時　つまり　LimitEulボタンのオンオフ時はモーションの保存をスキップ
+	int result1 = 0;
 	bool undocameraflag1 = false;
-	int result1 = m_undomotion[m_undo_writepoint].SaveUndoMotion(srcundoselect, 
-		LimitDegCheckBoxFlag, limitdegflag, 
+	result1 = m_undomotion[m_undo_writepoint].SaveUndoMotion(srcundoselect,
+		LimitDegCheckBoxFlag, limitdegflag,
 		this,//!!!!!!!
-		GetSelectedBoneNo(), curbaseno, 
+		GetSelectedBoneNo(), curbaseno,
 		srcedittarget,
 		undocameraflag1,//2024/06/24 BoneMotionをSaveする
-		srcer, srcapplyrate, srcbrushstate, srcundocamera, 
+		srcer, srcapplyrate, srcbrushstate, srcundocamera,
 		srcblendshapeelem, allframeflag);
-	
+
 	int result2 = 0;
 	if (srcundocamera.cameramodel) {
 		bool undocameraflag2 = true;//!!!!

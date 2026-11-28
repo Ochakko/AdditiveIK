@@ -3048,7 +3048,7 @@ CMotionPoint* ChaCalcFunc::GetMotionPoint(CBone* srcbone, int srcmotid, double s
 	}
 	else {
 		LeaveCriticalSection(&(srcbone->m_CritSection_GetMotionPoint));
-		return 0;
+		return nullptr;
 	}
 }
 

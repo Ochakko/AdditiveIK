@@ -274,6 +274,9 @@ int CUndoMotion::SaveUndoMotion(UNDOSELECT srcundoselect,
 					//	//_ASSERT(0);
 					//	return 2;
 					//}
+					if (!firstsrcmp) {
+						int dbgflag1 = 1;
+					}
 
 					CMotionPoint* firstundomp = 0;
 					unordered_map<CBone*, CMotionPoint*>::iterator itrbone2mp;
@@ -281,7 +284,7 @@ int CUndoMotion::SaveUndoMotion(UNDOSELECT srcundoselect,
 					if (itrbone2mp != m_bone2mp.end()) {
 						firstundomp = itrbone2mp->second;
 					}
-					if (!firstundomp) {
+					else {
 						firstundomp = CMotionPoint::GetNewMP();
 						if (!firstundomp) {
 							_ASSERT(0);

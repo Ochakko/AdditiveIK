@@ -1948,7 +1948,7 @@ int CBone::DeleteMPOutOfRange( int motid, double srcleng )
 		size_t roundingleng;
 		roundingleng = (size_t)(srcleng + 0.0001);
 		for (delframeno = roundingleng; delframeno < (itrvecmpmap->second).size(); delframeno++) {
-			(itrvecmpmap->second)[delframeno] = 0;
+			(itrvecmpmap->second)[delframeno] = nullptr;
 		}
 		(itrvecmpmap->second).resize(roundingleng);
 	}
@@ -4007,7 +4007,7 @@ int CBone::DestroyMotionKey( int srcmotid )
 	}
 
 	//m_motionkey[srcmotid - 1] = NULL;
-	m_motionkey[srcmotid] = 0;//2024/06/10
+	m_motionkey[srcmotid] = nullptr;//2024/06/10
 
 
 	std::unordered_map<int, vector<CMotionPoint*>>::iterator itrvecmpmap;
@@ -8666,26 +8666,28 @@ int CBone::CreateIndexedMotionPoint(int srcmotid, double animleng)
 
 
 
-	std::unordered_map<int, vector<CMotionPoint*>>::iterator itrvecmpmap;
-	itrvecmpmap = m_indexedmotionpoint.find(srcmotid);
-	if (itrvecmpmap == m_indexedmotionpoint.end()) {
-		std::vector<CMotionPoint*> newvecmp;
-		m_indexedmotionpoint[srcmotid] = newvecmp;//STL 参照されていれば無くならない？？？
+	//std::unordered_map<int, vector<CMotionPoint*>>::iterator itrvecmpmap;
+	//itrvecmpmap = m_indexedmotionpoint.find(srcmotid);
+	//if (itrvecmpmap == m_indexedmotionpoint.end()) {
+	//	std::vector<CMotionPoint*> newvecmp;
+	//	m_indexedmotionpoint[srcmotid] = newvecmp;//STL 参照されていれば無くならない？？？
+	//	(m_indexedmotionpoint[srcmotid]).clear();
 
-		std::unordered_map<int, vector<CMotionPoint*>>::iterator itrvecmpmap2;
-		itrvecmpmap2 = m_indexedmotionpoint.find(srcmotid);
-		if (itrvecmpmap2 == m_indexedmotionpoint.end()) {
-			_ASSERT(0);
-			return 1;
-		}
+	//	//std::unordered_map<int, vector<CMotionPoint*>>::iterator itrvecmpmap2;
+	//	//itrvecmpmap2 = m_indexedmotionpoint.find(srcmotid);
+	//	//if (itrvecmpmap2 == m_indexedmotionpoint.end()) {
+	//	//	_ASSERT(0);
+	//	//	return 1;
+	//	//}
+	//	//itrvecmpmap = itrvecmpmap2;
+	//}
 
-		itrvecmpmap = itrvecmpmap2;
-	}
-
-	(itrvecmpmap->second).clear();//!!!!!!!!!!!!!!!
-	
-
-	//CMotionPoint* curmp = m_motionkey[srcmotid - 1];
+	//##########################################################################
+	// 2026/11/28
+	//vector<>のiteratorの内容はvector<>にpush_back()すると変化する
+	//一時的に外部のvector<>に全てpush_back()してから　map<int, vector<>>にセットする
+	//##########################################################################
+	std::vector<CMotionPoint*> tmpvecmp;
 	CMotionPoint* curmp = GetMotionKey(srcmotid);//2024/06/10
 	if (curmp) {
 		double mpframe;// = curmp->GetFrame();
@@ -8697,22 +8699,25 @@ int CBone::CreateIndexedMotionPoint(int srcmotid, double animleng)
 
 				if ((mpframe >= 0.0) && (mpframe < animleng) &&
 					IsJustEqualTime(mpframe, frameno)) {
-					(itrvecmpmap->second).push_back(curmp);
+					tmpvecmp.push_back(curmp);
 				}
 				else {
 					_ASSERT(0);
 					//for safety
-					(itrvecmpmap->second).push_back(&m_dummymp);
+					tmpvecmp.push_back(&m_dummymp);
 				}
 				curmp = curmp->GetNext();
 			}
 			else {
 				_ASSERT(0);
-				(itrvecmpmap->second).push_back(&m_dummymp);
+				tmpvecmp.push_back(&m_dummymp);
 			}
 		}
+
+		m_indexedmotionpoint[srcmotid] = tmpvecmp;
 	}
 	else {
+		_ASSERT(0);
 		return 0;
 	}
 

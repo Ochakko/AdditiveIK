@@ -2586,7 +2586,7 @@ static int ChangeCameraInherit();
 static int InitCurMotion(int selectflag, double expandmotion);
 
 static int OpenChaFile();
-static int PostOpenChaFile(CAMERADISTPARAMS distparams);//2024/04/17 常駐スライダーなどに読込値を反映する
+static int PostOpenChaFile(CAMERADISTPARAMS distparams, bool selectlastmotion);//2024/04/17 常駐スライダーなどに読込値を反映する
 CModel* OpenMQOFile();
 CModel* OpenFBXFile(bool callfromcha, bool dorefreshtl, int skipdefref, int inittimelineflag, 
 	std::vector<std::string> ikstopname, bool srcgrassflag, int setobjboundingblocknum, int srcrefposmaxnum);
@@ -6962,7 +6962,8 @@ void PrepairUndo_SelectModel(CModel* befmodel, CModel* nextmodel)
 		//}
 	}
 
-	bool allframeflag = false;
+	//bool allframeflag = false;
+	bool allframeflag = true;//2026/11/28
 
 	if (befmodel) {
 		befmodel->SaveUndoMotion(undoselectFromThis,
@@ -10618,7 +10619,8 @@ int OpenFile()
 			camdistparams.height = g_chacamera.GetCameraHeight();
 			camdistparams.heightflag = g_chacamera.GetCameraHeightFlag();
 			camdistparams.gmodel = g_chacamera.GetCameraGModel();
-			PostOpenChaFile(camdistparams);//cmpcha == 0のときはOpenChaFile()内から呼ばれる
+			bool selectlastmotion = true;
+			PostOpenChaFile(camdistparams, selectlastmotion);//cmpcha == 0のときはOpenChaFile()内から呼ばれる
 		}
 	}
 
@@ -12924,7 +12926,8 @@ int AddMotion(const WCHAR* wfilename, double srcmotleng, CModel* srcBvhModel)
 	//InitCurMotion(0, 0);//2023/10/23 大分前からInitMPReq()はCModel::AddMotionから呼ばれるようになったので不要　2023/10/27 ただしGetLoadedFlag() == trueの必要
 
 	int selindex = (int)s_tlarray.size() - 1;
-	CallF(OnAnimMenu(true, selindex), return 1);
+	int saveundoflag = 1;
+	CallF(OnAnimMenu(true, selindex, saveundoflag), return 1);
 
 
 	return 0;
@@ -13211,7 +13214,7 @@ int OnAnimMenu(bool dorefreshflag, int selindex, int saveundoflag)
 	}
 
 
-	if (s_owpTimeline && dorefreshflag) {
+	if (s_owpTimeline && (dorefreshflag || s_undoFlag || s_redoFlag)) {
 		//タイムラインのキーを設定
 		refreshTimeline(*s_owpTimeline);
 		//s_owpTimeline->setCurrentTime( 0.0 );
@@ -13251,7 +13254,7 @@ int OnAnimMenu(bool dorefreshflag, int selindex, int saveundoflag)
 		s_owpLTimeline->selectClear();
 	}
 
-	if (dorefreshflag) {
+	if (dorefreshflag || s_undoFlag  || s_redoFlag) {
 		DispModelPanel();
 		//refreshModelPanel();
 		DispMotionPanel();
@@ -19689,7 +19692,7 @@ LRESULT CALLBACK SaveChaDlgProc(HWND hDlgWnd, UINT msg, WPARAM wp, LPARAM lp)
 }
 
 
-int PostOpenChaFile(CAMERADISTPARAMS distparams)
+int PostOpenChaFile(CAMERADISTPARAMS distparams, bool selectlastmotion)
 {
 
 	//2024/04/17 常駐スライダーなどにchaファイル読込値を反映する
@@ -19778,10 +19781,13 @@ int PostOpenChaFile(CAMERADISTPARAMS distparams)
 		if (selectmodel != nullptr) {
 			OnChangeModel(g_curmodelmenuindex_load, false, false);
 
-			//2026/11/23
-			int cAnimSets = GetMenuItemCount(s_animmenu);
-			int lastmotmenuindex = cAnimSets - 1;
-			OnAnimMenu(true, lastmotmenuindex, 0);
+			if (selectlastmotion) {//2026/11/28 Undo,Redo時にはスキップする
+				//2026/11/23
+				int cAnimSets = GetMenuItemCount(s_animmenu);
+				int lastmotmenuindex = cAnimSets - 1;
+				int saveundoflag = 1;
+				OnAnimMenu(true, lastmotmenuindex, saveundoflag);
+			}
 		}
 	}
 
@@ -19930,7 +19936,8 @@ int OpenChaFile()
 		}
 	}
 
-	PostOpenChaFile(distparams);//2024/04/17 常駐スライダーなどにchaファイル読込値を反映する
+	bool selectlastmotion = true;
+	PostOpenChaFile(distparams, selectlastmotion);//2024/04/17 常駐スライダーなどにchaファイル読込値を反映する
 
 
 	if (s_sidemenu_sellock) {//OnModelMenu()内部で sidemenu_sellockのチェックがfalseになるので　ここで設定
@@ -43559,7 +43566,8 @@ void RollbackUndoCamera(UNDOCAMERA srcundocamera)
 	camdistparams.heightflag = g_chacamera.GetCameraHeightFlag();
 	camdistparams.gmodel = g_chacamera.GetCameraGModel();
 
-	PostOpenChaFile(camdistparams);//変数をGUIに反映　SetCamera3DFromEyePosも内部で呼ぶ
+	bool selectlastmotion = false;
+	PostOpenChaFile(camdistparams, selectlastmotion);//変数をGUIに反映　SetCamera3DFromEyePosも内部で呼ぶ
 
 }
 
@@ -49300,6 +49308,7 @@ int ChangeMotionWithGUI(CModel* srcmodel, int srcmotid)
 		int selindex = g_chascene->MotID2SelIndex(g_chascene->FindModelIndex(GetCurrentModel()), srcmotid);
 		if (selindex >= 0) {
 			bool dorefreshtl;
+			int saveundoflag;
 
 			//if ((g_previewMOA == 0) || ((g_previewMOA != 0) && (g_previewMOA_SkipGraph == false))) {
 			
@@ -49312,11 +49321,13 @@ int ChangeMotionWithGUI(CModel* srcmodel, int srcmotid)
 			if (g_previewMOA == 0)
 			{
 				dorefreshtl = true;
+				saveundoflag = 1;
 			}
 			else {
 				dorefreshtl = false;
+				saveundoflag = 1;
 			}
-			OnAnimMenu(dorefreshtl, selindex);
+			OnAnimMenu(dorefreshtl, selindex, saveundoflag);
 		}
 	}
 	else {
