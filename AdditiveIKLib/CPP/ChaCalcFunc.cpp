@@ -438,7 +438,7 @@ int ChaCalcFunc::GetBefNextMP(CBone* srcbone, int srcmotid, double srcframe, CMo
 				*ppbef = pendframemp;
 			}
 			else {
-				*ppbef = 0;
+				*ppbef = nullptr;
 			}
 		}
 
@@ -471,13 +471,13 @@ int ChaCalcFunc::GetBefNextMP(CBone* srcbone, int srcmotid, double srcframe, CMo
 					*ppnext = pendframemp;
 				}
 				else {
-					*ppnext = 0;
+					*ppnext = nullptr;
 				}
 
 			}
 		}
 		else {
-			*ppnext = 0;
+			*ppnext = nullptr;
 			*existptr = 0;
 		}
 	}

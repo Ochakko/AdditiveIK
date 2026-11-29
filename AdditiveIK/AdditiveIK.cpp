@@ -8931,7 +8931,9 @@ LRESULT CALLBACK AppMsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
 			if ((s_undoFlag == false) && (s_redoFlag == false)) {
 				//if (((g_ikkind == 0) || (g_ikkind == 1) || (g_ikkind == 2)) && (s_editcameraflag >= 0)) {//2024/06/16 ドリー編集も対象に
 				//if (g_chacamera.GetCameraAnimModel() && (s_cameraeditkind > CAMERAANIMEDIT_NONE) && (editmotionflag >= 0)) {//2024/08/05 s_cameraeditkind : OnCameraAnimMouseMove()呼び出し時のopekind
-				if (g_chacamera.GetCameraAnimModel() && (s_cameraeditkind > CAMERAANIMEDIT_NONE) && (editcameraflag >= 0)) {//2024/08/14 editCAMERAflag
+				if ((g_chacamera.GetCameraAnimModel() != nullptr) && 
+					//(s_cameraeditkind > CAMERAANIMEDIT_NONE) && 
+					(editcameraflag >= 0)) {//2024/08/14 editCAMERAflag
 					s_ikdoneflag = true;
 				}
 			}
@@ -27421,6 +27423,12 @@ int OnFrameTimeLineWnd()
 				//2024/07/09　起動直後のプロジェクト読み込み後は　ショートカット一覧(メニュー１段目)が表示されるように
 				if (s_spguisw[SPGUISW_BLENDSHAPE].state) {//2024/07/09
 					s_guiswflag = false;
+				}
+				//if ((s_platemenukind == 0) && (s_platemenuno == 1) && s_guiswflag && (s_guiswplateno == 2)) {
+				if (s_guiswflag && (s_guiswplateno == 2)) {
+					//2026/11/29
+					//Camera and IKプレートスイッチは　ON OFFトグル動作なので　反転してから　呼び出す
+					s_spguisw[SPGUISW_CAMERA_AND_IK].state = !s_spguisw[SPGUISW_CAMERA_AND_IK].state;
 				}
 				GUIMenuSetVisible(s_platemenukind, s_platemenuno);
 			}
