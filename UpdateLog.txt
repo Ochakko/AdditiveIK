@@ -2,7 +2,7 @@ AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
 2026/12/06
-　AdditiveIK 1.0.0.85RC1(リリース候補1)
+　AdditiveIK 1.0.0.85 RC2(リリース候補2)
 　　STREAM DECK XL(32buttons)のプロファイルを更新
 　　　3ページ目の１２個のボタンでカメラヒストリーの上から12個までに対応
 　　　プロファイルは以下の場所に. 
