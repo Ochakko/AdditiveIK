@@ -86,6 +86,7 @@ cbuffer ModelCb : register(b0)
     int4 distortiontype; //[0]:riverorsea(0:river,1:sea), [1]:maptype(0:rg,1:rb,2:gb)
     float4 distortionscale; //x:distortionscale, y:riverflowrate
     float4 distortioncenter; //xy:seacenter, zw:riverdir    
+    float4 texsize[4]; //2026/12/05 x:texsizeX/255, y:texsizeY/255
 };
 
 // ディレクションライト

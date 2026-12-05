@@ -641,6 +641,8 @@ int Texture::InitFromWICFile(const wchar_t* filePath)
 		//return;
 	}
 
+
+
 	InitFromD3DResource(texbuff);
 	texbuff->Release();
 	texbuff = nullptr;

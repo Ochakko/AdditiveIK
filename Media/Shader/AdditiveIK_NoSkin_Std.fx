@@ -166,7 +166,8 @@ cbuffer ModelCb : register(b0)
     float4 bbsize; //2024/05/11 size of bourndary    
     int4 distortiontype; //[0]:riverorsea(0:river,1:sea), [1]:maptype(0:rg,1:rb,2:gb)
     float4 distortionscale; //x:distortionscale, y:riverflowrate
-    float4 distortioncenter; //xy:seacenter, zw:riverdir    
+    float4 distortioncenter; //xy:seacenter, zw:riverdir  
+    float4 texsize[4]; //2026/12/05 x:texsizeX/255, y:texsizeY/255
 };
 
 // ディレクションライト
@@ -489,7 +490,11 @@ void GSParticleDraw(point SGSIn input[1], inout TriangleStream<SGSOut> SpriteStr
         output.RefPosParams.z = params_z;
         output.RefPosParams.w = params_w;
 
-        float3 position = g_positions[i] * params_x; // x refpos_pointsize
+        float3 positions = g_positions[i];
+        //2026/12/05 PointSpriteテクスチャごとの幅と高さを考慮する
+        positions.xy *= texsize[(int) (params_y + 0.01f)].xy;
+
+        float3 position = positions * params_x; // x refpos_pointsize
         position = mul((float3x3) minvView, position) + input[0].pos.xyz + float3(shiftx, shifty, shiftz);
       
         output.pos = float4(position, 1.0);

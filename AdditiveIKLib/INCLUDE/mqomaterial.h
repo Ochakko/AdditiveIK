@@ -95,7 +95,7 @@ struct SConstantBuffer {
 	int distortiontype[4];//[0]:riverorsea(0:river,1:sea), [1]:maptype(0:rg,1:rb,2:gb)
 	ChaVector4 distortionscale;//x:distortionscale, y:riverflowrate
 	ChaVector4 distortioncenter;//xy:seacenter, zw:riverdir
-
+	ChaVector4 texsize[4];//2026/12/05 x:texsizeX/255, y:texsizeY/255
 
 	void Init() {
 		mWorld.SetIdentity();
@@ -129,6 +129,10 @@ struct SConstantBuffer {
 		distortiontype[3] = 0;
 		distortionscale.SetParams(1.0f, 1.0f, 0.0f, 0.0f);
 		distortioncenter.SetParams(0.5f, 0.5f, 0.0f, 1.0f);
+		texsize[0].SetParams(1.0f, 1.0f, 0.0f, 0.0f);
+		texsize[1].SetParams(1.0f, 1.0f, 0.0f, 0.0f);
+		texsize[2].SetParams(1.0f, 1.0f, 0.0f, 0.0f);
+		texsize[3].SetParams(1.0f, 1.0f, 0.0f, 0.0f);
 	};
 };
 

@@ -326,7 +326,6 @@ int CTexElem::CreateTexData(ID3D12Device* pdev, CGltfLoader* srcloader)
 		}
 		auto img = scratchImg->GetImage(0, 0, 0);//生データ抽出
 
-
 		//2023/12/31 MIPMAP作成
 		std::unique_ptr<DirectX::ScratchImage> mipChain(new DirectX::ScratchImage);
 		hrmip = DirectX::GenerateMipMaps(
