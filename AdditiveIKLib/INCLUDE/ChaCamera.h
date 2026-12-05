@@ -218,6 +218,12 @@ public:
 		return m_projfar;
 	};
 
+	void SetCameraSpeed(float srcval) {
+		m_cameraspeed = srcval;
+	};
+	float GetCameraSpeed() {
+		return m_cameraspeed;
+	};
 	void SetCameraHeight(float srcval) {
 		m_cameraheight = srcval;
 	};
@@ -332,6 +338,8 @@ private:
 	float m_projnear;
 	float m_projfar;
 	float m_fAspectRatio;
+
+	float m_cameraspeed;
 
 	//カメラの地面からの高さ制御用
 	float m_cameraheight;

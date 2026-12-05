@@ -148,6 +148,7 @@ typedef struct tag_cameradistparams
 	float height;
 	CModel* gmodel;
 	int cameraanimmode;
+	float speed;
 
 	void Init() {
 		cameradist = g_chacamera.GetCamDist();
@@ -157,6 +158,7 @@ typedef struct tag_cameradistparams
 		height = g_chacamera.GetCameraHeight();
 		gmodel = g_chacamera.GetCameraGModel();
 		cameraanimmode = 0;
+		speed = g_chacamera.GetCameraSpeed();
 	};
 
 	tag_cameradistparams() {

@@ -1289,12 +1289,16 @@ static bool s_camdistsliderflag = false;
 static float s_camdistsliderval;
 
 //カメラの地面からの高さ制御用　(AlwaysLockチェックとMoveCamEyeチェックと併用する)
-static OrgWinGUI::OWP_Separator* s_cameraheightsp = 0;
-static OrgWinGUI::OWP_CheckBoxA* s_cameraheightChk = 0;
-static OrgWinGUI::OWP_Slider* s_cameraheightSlider = 0;
-static OrgWinGUI::OWP_Separator* s_cameragmodelsp = 0;
-static OrgWinGUI::OWP_Label* s_cameragmodelLabel = 0;
-static OrgWinGUI::OWP_ComboBoxA* s_cameragmodelCombo = 0;
+static OrgWinGUI::OWP_Separator* s_camerasp = nullptr;
+static OrgWinGUI::OWP_Separator* s_cameraheightsp = nullptr;
+static OrgWinGUI::OWP_CheckBoxA* s_cameraheightChk = nullptr;
+static OrgWinGUI::OWP_Slider* s_cameraheightSlider = nullptr;
+static OrgWinGUI::OWP_Separator* s_cameraspeedsp = nullptr;
+static OrgWinGUI::OWP_Label* s_cameraspeedLabel = nullptr;
+static OrgWinGUI::OWP_Slider* s_cameraspeedSlider = nullptr;
+static OrgWinGUI::OWP_Separator* s_cameragmodelsp = nullptr;
+static OrgWinGUI::OWP_Label* s_cameragmodelLabel = nullptr;
+static OrgWinGUI::OWP_ComboBoxA* s_cameragmodelCombo = nullptr;
 
 static OrgWindow* s_topSlidersWnd = 0;
 static OWP_Separator* s_topSlidersSeparator1 = 0;
@@ -5054,12 +5058,16 @@ void InitApp()
 	s_camdistsliderflag = false;
 	s_camdistsliderval = g_chacamera.GetCamDist();
 
-	s_cameraheightsp = 0;
-	s_cameraheightChk = 0;
-	s_cameraheightSlider = 0;
-	s_cameragmodelsp = 0;
-	s_cameragmodelLabel = 0;
-	s_cameragmodelCombo = 0;
+	s_camerasp = nullptr;
+	s_cameraheightsp = nullptr;
+	s_cameraheightChk = nullptr;
+	s_cameraheightSlider = nullptr;
+	s_cameraspeedsp = nullptr;
+	s_cameraspeedLabel = nullptr;
+	s_cameraspeedSlider = nullptr;
+	s_cameragmodelsp = nullptr;
+	s_cameragmodelLabel = nullptr;
+	s_cameragmodelCombo = nullptr;
 
 	s_topSlidersWnd = 0;
 	s_topSlidersSeparator1 = 0;
@@ -19912,6 +19920,7 @@ int OpenChaFile()
 	}
 
 	if (cameraonload.elem1.validflag) {
+		g_chacamera.SetCameraSpeed(distparams.speed);
 		g_chacamera.SetCamEye(cameraonload.elem1.camerapos);
 		g_chacamera.SetCamTargetPos(cameraonload.elem1.cameratarget);
 		g_chacamera.SetCamUpDir(cameraonload.upvec);
@@ -31342,21 +31351,29 @@ void DestroySideMenuSliderWnd()
 	}
 
 
-	if (s_cameragmodelLabel) {
+	if (s_cameragmodelLabel != nullptr) {
 		delete s_cameragmodelLabel;
-		s_cameragmodelLabel = 0;
+		s_cameragmodelLabel = nullptr;
 	}
-	if (s_cameraheightChk) {
+	if (s_cameraspeedLabel != nullptr) {
+		delete s_cameraspeedLabel;
+		s_cameraspeedLabel = nullptr;
+	}
+	if (s_cameraheightChk != nullptr) {
 		delete s_cameraheightChk;
-		s_cameraheightChk = 0;
+		s_cameraheightChk = nullptr;
 	}
-	if (s_cameraheightSlider) {
+	if (s_cameraheightSlider != nullptr) {
 		delete s_cameraheightSlider;
-		s_cameraheightSlider = 0;
+		s_cameraheightSlider = nullptr;
 	}
-	if (s_cameragmodelCombo) {
+	if (s_cameraspeedSlider != nullptr) {
+		delete s_cameraspeedSlider;
+		s_cameraspeedSlider = nullptr;
+	}
+	if (s_cameragmodelCombo != nullptr) {
 		delete s_cameragmodelCombo;
-		s_cameragmodelCombo = 0;
+		s_cameragmodelCombo = nullptr;
 	}
 
 
@@ -31373,13 +31390,21 @@ void DestroySideMenuSliderWnd()
 		s_sidemenusp3 = 0;
 	}
 
-	if (s_cameraheightsp) {
+	if (s_cameraheightsp != nullptr) {
 		delete s_cameraheightsp;
-		s_cameraheightsp = 0;
+		s_cameraheightsp = nullptr;
 	}
-	if (s_cameragmodelsp) {
+	if (s_cameragmodelsp != nullptr) {
 		delete s_cameragmodelsp;
-		s_cameragmodelsp = 0;
+		s_cameragmodelsp = nullptr;
+	}
+	if (s_cameraspeedsp != nullptr) {
+		delete s_cameraspeedsp;
+		s_cameraspeedsp = nullptr;
+	}
+	if (s_camerasp != nullptr) {
+		delete s_camerasp;
+		s_camerasp = nullptr;
 	}
 
 	if (s_sidemenuWnd) {
@@ -31480,18 +31505,38 @@ int CreateSideMenuWnd()
 			}
 
 
-			s_cameraheightsp = new OWP_Separator(s_sidemenuWnd, true, rate1, true);
+			s_camerasp = new OWP_Separator(s_sidemenuWnd, true, 0.55, true);
+			if (!s_camerasp) {
+				_ASSERT(0);
+				abort();
+			}
+			s_cameraheightsp = new OWP_Separator(s_sidemenuWnd, true, 0.22, true);
 			if (!s_cameraheightsp) {
 				_ASSERT(0);
 				abort();
 			}
-			s_cameraheightChk = new OWP_CheckBoxA(L"CamHeight", (g_chacamera.GetCameraHeightFlag() != 0), labelheight, false);
+			s_cameraheightChk = new OWP_CheckBoxA(L"Height", (g_chacamera.GetCameraHeightFlag() != 0), labelheight - 2, false);
 			if (!s_cameraheightChk) {
 				_ASSERT(0);
 				abort();
 			}
 			s_cameraheightSlider = new OWP_Slider((double)g_chacamera.GetCameraHeight(), 800.0, 50.0);//, labelheight);
 			if (!s_cameraheightSlider) {
+				_ASSERT(0);
+				abort();
+			}
+			s_cameraspeedsp = new OWP_Separator(s_sidemenuWnd, true, rate1, true);
+			if (!s_cameraspeedsp) {
+				_ASSERT(0);
+				abort();
+			}
+			s_cameraspeedLabel = new OWP_Label(L"Speed", labelheight - 2);
+			if (!s_cameraspeedLabel) {
+				_ASSERT(0);
+				abort();
+			}
+			s_cameraspeedSlider = new OWP_Slider((double)g_chacamera.GetCameraSpeed(), 0.1, 8.0);
+			if (!s_cameraspeedSlider) {
 				_ASSERT(0);
 				abort();
 			}
@@ -31564,9 +31609,13 @@ int CreateSideMenuWnd()
 			s_camdistsp->addParts1(*s_camdistLabel);
 			s_camdistsp->addParts2(*s_sidemenu_camdistSlider);
 
-			s_sidemenuWnd->addParts(*s_cameraheightsp);
+			s_sidemenuWnd->addParts(*s_camerasp);
+			s_camerasp->addParts1(*s_cameraheightsp);
+			s_camerasp->addParts2(*s_cameraspeedsp);
 			s_cameraheightsp->addParts1(*s_cameraheightChk);
 			s_cameraheightsp->addParts2(*s_cameraheightSlider);
+			s_cameraspeedsp->addParts1(*s_cameraspeedLabel);
+			s_cameraspeedsp->addParts2(*s_cameraspeedSlider);
 			s_sidemenuWnd->addParts(*s_cameragmodelsp);
 			s_cameragmodelsp->addParts1(*s_cameragmodelLabel);
 			s_cameragmodelsp->addParts2(*s_cameragmodelCombo);
@@ -31614,6 +31663,10 @@ int CreateSideMenuWnd()
 			s_cameraheightSlider->setCursorListener([]() {
 				double value = s_cameraheightSlider->getValue();
 				g_chacamera.SetCameraHeight((float)value);
+				});
+			s_cameraspeedSlider->setCursorListener([]() {
+				double value = s_cameraspeedSlider->getValue();
+				g_chacamera.SetCameraSpeed((float)value);
 				});
 			s_cameragmodelCombo->setButtonListener([]() {
 				int comboid = s_cameragmodelCombo->trackPopUpMenu();

@@ -208,6 +208,7 @@ int CChaFile::WriteChaFile(bool limitdegflag, BPWorld* srcbpw, WCHAR* projdir, W
 	CallF(Write2File("  <CameraMoveEye>%d</CameraMoveEye>\r\n", (g_chacamera.GetCamMoveEyePos() ? 1 : 0)), return 1);
 	CallF(Write2File("  <CameraControlHeight>%d</CameraControlHeight>\r\n", g_chacamera.GetCameraHeightFlag()), return 1);
 	CallF(Write2File("  <CameraHeight>%.3f</CameraHeight>\r\n", g_chacamera.GetCameraHeight()), return 1);
+	CallF(Write2File("  <CameraSpeed>%.3f</CameraSpeed>\r\n", g_chacamera.GetCameraSpeed()), return 1);
 	if (g_chacamera.GetCameraGModel() != nullptr) {
 		char mbname[MAX_PATH] = { 0 };
 		WCHAR wname[MAX_PATH] = { 0L };
@@ -345,7 +346,9 @@ int CChaFile::WriteFileInfo()
 	//version 1030 : 2026/07/20 1.0.0.78へ向けて  GrassShapeScaleX, GrassShapeScaleY, GrassShapeScaleZ, GrassDiffuseRateR, GrassDiffuseRateG, GrassDiffuseRateB, GrassDiffuseRateA, GrassBendScale追加
 	//CallF(Write2File("  <FileInfo>\r\n    <kind>AdditiveIK_ProjectFile</kind>\r\n    <version>1030</version>\r\n    <type>0</type>\r\n  </FileInfo>\r\n"), return 1);
 	//version 1031 : 2026/07/20 1.0.0.84へ向けて  UpdateThreads, BtThreads追加
-	CallF(Write2File("  <FileInfo>\r\n    <kind>AdditiveIK_ProjectFile</kind>\r\n    <version>1031</version>\r\n    <type>0</type>\r\n  </FileInfo>\r\n"), return 1);
+	//CallF(Write2File("  <FileInfo>\r\n    <kind>AdditiveIK_ProjectFile</kind>\r\n    <version>1031</version>\r\n    <type>0</type>\r\n  </FileInfo>\r\n"), return 1);
+	//version 1032 : 2026/12/06 1.0.0.85へ向けて  CameraSpeed追加
+	CallF(Write2File("  <FileInfo>\r\n    <kind>AdditiveIK_ProjectFile</kind>\r\n    <version>1032</version>\r\n    <type>0</type>\r\n  </FileInfo>\r\n"), return 1);
 
 	
 	CallF( Write2File( "  <ProjectInfo>\r\n" ), return 1 );
@@ -1121,6 +1124,12 @@ int CChaFile::LoadChaFile(bool limitdegflag, WCHAR* strpath,
 	if (result == 0) {
 		getcameraheight = true;
 	}
+	bool getcameraspeed = false;
+	float tempcameraspeed = (float)g_chacamera.GetCameraSpeed();
+	result = Read_Float(&m_xmliobuf, "<CameraSpeed>", "</CameraSpeed>", &tempcameraspeed);
+	if (result == 0) {
+		getcameraspeed = true;
+	}
 
 	bool getcameragmodelfolder = false;
 	char camgmodelfolder[MAX_PATH] = { 0 };
@@ -1310,6 +1319,10 @@ int CChaFile::LoadChaFile(bool limitdegflag, WCHAR* strpath,
 	if (getcameraheight) {
 		dstdistparams->height = tempcameraheight;
 		//g_chacamera.SetCameraHeight(tempcameraheight);
+	}
+	if (getcameraspeed) {
+		dstdistparams->speed = tempcameraspeed;
+		//g_chacamera.SetCameraSpeed(tempcameraspeed);
 	}
 
 	dstdistparams->gmodel = nullptr;

@@ -117,6 +117,8 @@ void ChaCamera::InitParams()
 	m_projfar = m_initcamdist * 100.0f;
 	m_fAspectRatio = 1.0f;
 
+	m_cameraspeed = 1.0f;
+
 	m_cameraheight = 200.0f;
 	m_cameraheightflag = 0;
 	m_cameragmodel = nullptr;
@@ -172,9 +174,9 @@ int ChaCamera::ChangeCameraDist(float newcamdist, bool moveeyeposflag, bool call
 					float tempcamposz = m_camtargetpos.z + camvecXZ.y * m_camdist;
 
 					//2025/10/04 カメラ酔い防止策　カメラの位置は徐々に変える
-					newcampos.x = m_camEye.x + (tempcamposx - m_camEye.x) * 0.0060f * (float)g_dspeed;
-					newcampos.y = m_camEye.y + (tempcamposy - m_camEye.y) * 0.0060f * (float)g_dspeed;// *0.010f;
-					newcampos.z = m_camEye.z + (tempcamposz - m_camEye.z) * 0.0060f * (float)g_dspeed;
+					newcampos.x = m_camEye.x + (tempcamposx - m_camEye.x) * 0.0060f * (float)g_dspeed * GetCameraSpeed();
+					newcampos.y = m_camEye.y + (tempcamposy - m_camEye.y) * 0.0060f * (float)g_dspeed * GetCameraSpeed();
+					newcampos.z = m_camEye.z + (tempcamposz - m_camEye.z) * 0.0060f * (float)g_dspeed * GetCameraSpeed();
 				}
 				else {
 					newcampos = m_camtargetpos + camvec * m_camdist;
@@ -195,7 +197,7 @@ int ChaCamera::ChangeCameraDist(float newcamdist, bool moveeyeposflag, bool call
 						//newcampos.y += m_cameraheight;
 
 						newcampos.x = gpos.x;
-						newcampos.y = m_camEye.y + (gpos.y + m_cameraheight - m_camEye.y) * 0.0060f * (float)g_dspeed;//徐々に変化するように
+						newcampos.y = m_camEye.y + (gpos.y + m_cameraheight - m_camEye.y) * 0.0060f * (float)g_dspeed * GetCameraSpeed();//徐々に変化するように
 						newcampos.z = gpos.z;
 					}
 				}
