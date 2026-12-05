@@ -7,6 +7,9 @@ DirectX12対応. fbx入出力. BulletPhysics対応.<br>
 MITランセンス.<br>
 <br>
 # ScreenShot
+![TopFig20261205](ScreenShots/SS_For10085/SS_To10085_4_1.png "トップ絵20261205")<br>
+Fig. ver 1.0.0.85 残像Num散スプライトあぷで(えすあーるしーさいずx).<br>
+<br>
 ![TopFig20260816](ScreenShots/SS_For10078/SS_MoaTest_01_01.png "トップ絵20260817")<br>
 Fig. ver 1.0.0.78 草ムーバー.<br>
 <br>

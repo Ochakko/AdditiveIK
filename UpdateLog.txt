@@ -2,6 +2,9 @@ AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
 2026/12/05
+　トップ絵追加@README.md
+　
+2026/12/05
 　残像Num散スプライトのアップデート
 　　Yubisashiテクスチャをスピード線に差し替え
 　　Point残像表示時にテクスチャの大きさを反映するようにしたので、長方形(正方形以外)も表示できます
