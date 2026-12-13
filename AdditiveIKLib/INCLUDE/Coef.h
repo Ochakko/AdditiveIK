@@ -32,6 +32,9 @@ enum {//CModel::m_refpos_texkind
 	POINTSPRITE_Star,//MameMedia/0_PointSprite/Star : 4
 	POINTSPRITE_MAX
 };
+#define REFPOS_POINT_MAXTEXSIZE		200.0
+#define REFPOS_POINT_MAXDEC			4000.0
+
 
 enum {//g_underWriteFbxState
 	WRITEFBX_NONE,

@@ -1804,7 +1804,7 @@ int CChaFile::ReadChara(bool limitdegflag, int charanum, int characnt,
 		setparallaxeffect = true;
 	}
 	float setrefposPointSize = 1.0f;
-	if ((getrefposPointSize == 0) && (refposPointSize >= 0.1f) && (refposPointSize <= 15.0f)) {
+	if ((getrefposPointSize == 0) && (refposPointSize >= 0.1f) && (refposPointSize <= REFPOS_POINT_MAXTEXSIZE)) {
 		setrefposPointSize = refposPointSize;
 	}
 	float setrefposPower = 0.5f;
@@ -1812,7 +1812,7 @@ int CChaFile::ReadChara(bool limitdegflag, int charanum, int characnt,
 		setrefposPower = refposPower;
 	}
 	int setrefposDec = 25;
-	if ((getrefposDec == 0) && (refposDec >= 1) && (refposDec <= 400)) {
+	if ((getrefposDec == 0) && (refposDec >= 1) && (refposDec <= REFPOS_POINT_MAXDEC)) {
 		setrefposDec = refposDec;
 	}
 	bool setrefposSkip = false;

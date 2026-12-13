@@ -1,6 +1,10 @@
 AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
+2026/12/13
+　残像Num散スプライトのアップデート
+　　ポイントサイズ最大値と間引き最大値を大きい値に変更
+　　
 2026/12/06
 　AdditiveIK 1.0.0.85 release
 　　STREAM DECK XL(32buttons)のプロファイルを更新

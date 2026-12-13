@@ -935,7 +935,7 @@ int CRefPosDlg::CreateRefPosWnd()
 			_ASSERT(0);
 			abort();
 		}
-		m_pointsizeSlider = new OWP_Slider((double)m_model->GetRefPosPointSize(), 0.1, 15.0);
+		m_pointsizeSlider = new OWP_Slider((double)m_model->GetRefPosPointSize(), 0.1, REFPOS_POINT_MAXTEXSIZE);
 		if (!m_pointsizeSlider) {
 			_ASSERT(0);
 			abort();
@@ -965,7 +965,7 @@ int CRefPosDlg::CreateRefPosWnd()
 			_ASSERT(0);
 			abort();
 		}
-		m_decSlider = new OWP_Slider((double)m_model->GetRefPosPow(), 1.0, 400.0);
+		m_decSlider = new OWP_Slider((double)m_model->GetRefPosDec(), 1.0, REFPOS_POINT_MAXDEC);
 		if (!m_decSlider) {
 			_ASSERT(0);
 			abort();
@@ -1392,7 +1392,7 @@ int CRefPosDlg::Params2Dlg()
 		int decnum = m_model->GetRefPosDec();
 		if (m_decSlider != nullptr) {
 			int setvalue = (int)(decnum + 0.0001);
-			setvalue = min(200, setvalue);
+			setvalue = min(REFPOS_POINT_MAXDEC, setvalue);
 			setvalue = max(1, setvalue);
 			m_decSlider->setValue((double)setvalue, false);//intに丸めてセットし直し
 		}
