@@ -1,6 +1,12 @@
 AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
+
+2026/12/13
+　新しいFbxSdkに対応
+　　FbxSdk2020.3.12に対応
+　　https://www.autodesk.com/products/fbx/overview
+　　
 2026/12/13
 　残像Num散スプライトのアップデート
 　　ポイントサイズ最大値と間引き最大値を大きい値に変更

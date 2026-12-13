@@ -1392,7 +1392,7 @@ int CRefPosDlg::Params2Dlg()
 		int decnum = m_model->GetRefPosDec();
 		if (m_decSlider != nullptr) {
 			int setvalue = (int)(decnum + 0.0001);
-			setvalue = min(REFPOS_POINT_MAXDEC, setvalue);
+			setvalue = min((int)REFPOS_POINT_MAXDEC, setvalue);
 			setvalue = max(1, setvalue);
 			m_decSlider->setValue((double)setvalue, false);//intに丸めてセットし直し
 		}

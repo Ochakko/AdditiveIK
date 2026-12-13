@@ -224,6 +224,10 @@ Smooth平滑化<br>
 　（インディー契約の条件については以下のページ）<br>
 　https://area.autodesk.jp/product/maya-3ds-max-indie/<br>
 <br>
+　開発環境(2026/12/13時点)の変更点。<br>
+　FBXSDKを2020.3.12(VC2022)にバージョンアップ<br>
+　https://www.autodesk.com/products/fbx/ <br>
+<br>
 <br>
 　開発環境(2026/10/10時点)の変更点。<br>
 　FBXSDKを2020.3.11(VC2022)にバージョンアップ<br>
