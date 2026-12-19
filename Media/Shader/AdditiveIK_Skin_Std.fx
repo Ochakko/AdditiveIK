@@ -152,6 +152,7 @@ cbuffer ModelCb : register(b0)
     float4 distortionscale; //x:distortionscale, y:riverflowrate
     float4 distortioncenter; //xy:seacenter, zw:riverdir
     float4 texsize[4]; //2026/12/05 x:texsizeX/255, y:texsizeY/255
+    float4 refpostarget; //2026/12/19 posx, posy, posz, enable
 };
 
 // ディレクションライト
@@ -445,17 +446,43 @@ SPSInShadowReciever VSMainSkinStdShadowReciever(SVSIn vsIn, uniform bool hasSkin
 [maxvertexcount(4)]
 void GSParticleDraw(point SGSIn input[1], inout TriangleStream<SGSOut> SpriteStream)
 {
-    int posrnd = (int) (fracSin21(input[0].pos.xy) * 60.0f);
-    int santime2 = (int) (200 / (time1.w * time1.w));
-    int timeint2 = (int) (input[0].FogAndOther.w + posrnd) % santime2;// % 200;
-    
-    int timeint = (int) (input[0].FogAndOther.w + posrnd) % 64;
-    float addbase = (float) timeint / 60.0f; // * 0.5f;
-    float sizescale = (!Flags2.w && (input[0].vertexid.x % Flags2.z) == 0) ? (addbase * addbase * addbase * addbase * addbase * addbase * input[0].FogAndOther.z) : 0.01f;
+    int posrnd;
+    int timeint;
+    float addbase; // * 0.5f;
+    float sizescale;
 
-    float shiftx = input[0].normal.x * fracSin11(input[0].pos.x) * pow((float) timeint2, time1.w) * input[0].FogAndOther.z;
-    float shifty = input[0].normal.y * fracSin11(input[0].pos.y) * pow((float) timeint2, time1.w) * input[0].FogAndOther.z;
-    float shiftz = input[0].normal.z * fracSin11(input[0].pos.z) * pow((float) timeint2, time1.w) * input[0].FogAndOther.z;
+    float shiftx;
+    float shifty;
+    float shiftz;
+    if (refpostarget.w > 0.0f)
+    {
+        float T = 120.0f * 4.0f;
+        float3 vec1 = refpostarget.xyz - input[0].pos.xyz;
+        int timeint3 = (int) (input[0].FogAndOther.w * fracSin21(input[0].pos.xy)) % (int) T;
+        float timefl3 = (float) timeint3;
+        float3 accely = time1.w * vec1.y / (T * T); // - v0.y / T);
+       
+        posrnd = (int) (fracSin21(input[0].pos.xy) * T);
+        timeint = (int) (input[0].FogAndOther.w + posrnd) % T;
+        addbase = timefl3 / T;
+        sizescale = (!Flags2.w && (input[0].vertexid.x % Flags2.z) == 0) ? (addbase * addbase * input[0].FogAndOther.z) : 0.01f;
+
+        shiftx = vec1.x / T * timefl3 + input[0].pos.x; //(float) timeint3; // * fracSin11(input[0].pos.x);
+        shifty = accely * timefl3 * timefl3 + input[0].pos.y; //(float) timeint3; // * fracSin11(input[0].pos.y);
+        shiftz = vec1.z / T * timefl3 + input[0].pos.z;
+    }
+    else
+    {
+        posrnd = (int) (fracSin21(input[0].pos.xy) * 60.0f);
+        timeint = (int) (input[0].FogAndOther.w + posrnd) % 64;
+        addbase = (float) timeint / 60.0f; // * 0.5f;
+        sizescale = (!Flags2.w && (input[0].vertexid.x % Flags2.z) == 0) ? (addbase * addbase * addbase * addbase * addbase * addbase * input[0].FogAndOther.z) : 0.01f;
+        int santime2 = (int) (200 / (time1.w * time1.w));
+        int timeint2 = (int) (input[0].FogAndOther.w + posrnd) % santime2; // % 200;
+        shiftx = input[0].normal.x * fracSin11(input[0].pos.x) * pow((float) timeint2, time1.w) * input[0].FogAndOther.z + input[0].pos.x;
+        shifty = input[0].normal.y * fracSin11(input[0].pos.y) * pow((float) timeint2, time1.w) * input[0].FogAndOther.z + input[0].pos.y;
+        shiftz = input[0].normal.z * fracSin11(input[0].pos.z) * pow((float) timeint2, time1.w) * input[0].FogAndOther.z + input[0].pos.z;
+    }
 
     float params_x = sizescale;
     float params_y = fracSin21(input[0].pos.xy) * 4.0f;
@@ -479,7 +506,7 @@ void GSParticleDraw(point SGSIn input[1], inout TriangleStream<SGSOut> SpriteStr
         positions.xy *= texsize[(int) (params_y + 0.01f)].xy;
                 
         float3 position = positions * params_x; // x refpos_pointsize
-        position = mul((float3x3) minvView, position) + input[0].pos.xyz + float3(shiftx, shifty, shiftz);
+        position = mul((float3x3) minvView, position) + float3(shiftx, shifty, shiftz);
       
         output.pos = float4(position, 1.0);
         output.pos = mul(mViewProj, output.pos);

@@ -87,6 +87,7 @@ cbuffer ModelCb : register(b0)
     float4 distortionscale; //x:distortionscale, y:riverflowrate
     float4 distortioncenter; //xy:seacenter, zw:riverdir    
     float4 texsize[4]; //2026/12/05 x:texsizeX/255, y:texsizeY/255
+    float4 refpostarget; //2026/12/19 posx, posy, posz, enable
 };
 
 // ディレクションライト

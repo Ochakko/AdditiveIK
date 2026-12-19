@@ -3,7 +3,9 @@
 #include <RefPosDlg.h>
 #include "../../AdditiveIK/SetDlgPos.h"
 
+#include <ChaScene.h>
 #include <Model.h>
+#include <Bone.h>
 #include <OrgWindow.h>
 #include <GlobalVar.h>
 
@@ -19,6 +21,7 @@ using namespace OrgWinGUI;
 
 
 extern HWND g_mainhwnd;//アプリケーションウインドウハンドル
+extern ChaScene* g_chascene;
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -324,7 +327,26 @@ int CRefPosDlg::DestroyObjs()
 	}
 
 
-
+	if (m_targetcheck) {
+		delete m_targetcheck;
+		m_targetcheck = nullptr;
+	}
+	if (m_targetModelCombo) {
+		delete m_targetModelCombo;
+		m_targetModelCombo = nullptr;
+	}
+	if (m_targetBoneCombo) {
+		delete m_targetBoneCombo;
+		m_targetBoneCombo = nullptr;
+	}
+	if (m_targetsp1) {
+		delete m_targetsp1;
+		m_targetsp1 = nullptr;
+	}
+	if (m_targetsp2) {
+		delete m_targetsp2;
+		m_targetsp2 = nullptr;
+	}
 
 
 	if (m_nameLabel) {
@@ -463,6 +485,13 @@ void CRefPosDlg::InitParams()
 	m_decSlider = nullptr;
 	m_texkindCombo = nullptr;
 
+
+	m_targetsp1 = nullptr;
+	m_targetsp2 = nullptr;
+	m_targetcheck = nullptr;
+	m_targetModelCombo = nullptr;
+	m_targetBoneCombo = nullptr;
+
 	m_nameLabel = nullptr;
 	m_space01Label = nullptr;
 	m_space02Label = nullptr;
@@ -584,6 +613,7 @@ int CRefPosDlg::CreateRefPosWnd()
 
 	int labelheight;
 	int labelheightL;
+	int labelheightSpace;
 	if (g_4kresolution) {
 		labelheight = 28;
 		labelheightL = 36;
@@ -592,7 +622,7 @@ int CRefPosDlg::CreateRefPosWnd()
 		labelheight = 20;
 		labelheightL = 22;
 	}
-
+	labelheightSpace = labelheightL / 2;
 
 
 	if (m_dlgWnd) {
@@ -607,22 +637,22 @@ int CRefPosDlg::CreateRefPosWnd()
 			_ASSERT(0);
 			abort();
 		}
-		m_space01Label = new OWP_Label(L"  ", labelheightL);
+		m_space01Label = new OWP_Label(L"  ", labelheightSpace);
 		if (!m_space01Label) {
 			_ASSERT(0);
 			abort();
 		}
-		m_space02Label = new OWP_Label(L"  ", labelheightL);
+		m_space02Label = new OWP_Label(L"  ", labelheightSpace);
 		if (!m_space02Label) {
 			_ASSERT(0);
 			abort();
 		}
-		m_space03Label = new OWP_Label(L"  ", labelheightL);
+		m_space03Label = new OWP_Label(L"  ", labelheightSpace);
 		if (!m_space03Label) {
 			_ASSERT(0);
 			abort();
 		}
-		m_space04Label = new OWP_Label(L"  ", labelheightL);
+		m_space04Label = new OWP_Label(L"  ", labelheightSpace);
 		if (!m_space04Label) {
 			_ASSERT(0);
 			abort();
@@ -632,12 +662,12 @@ int CRefPosDlg::CreateRefPosWnd()
 			_ASSERT(0);
 			abort();
 		}
-		m_space06Label = new OWP_Label(L"  ", labelheightL);
+		m_space06Label = new OWP_Label(L"  ", labelheightSpace);
 		if (!m_space06Label) {
 			_ASSERT(0);
 			abort();
 		}
-		m_space07Label = new OWP_Label(L"  ", labelheightL);
+		m_space07Label = new OWP_Label(L"  ", labelheightSpace);
 		if (!m_space07Label) {
 			_ASSERT(0);
 			abort();
@@ -971,6 +1001,32 @@ int CRefPosDlg::CreateRefPosWnd()
 			abort();
 		}
 
+		m_targetsp1 = new OWP_Separator(m_dlgWnd, true, 0.67, true);
+		if (!m_targetsp1) {
+			_ASSERT(0);
+			abort();
+		}
+		m_targetsp2 = new OWP_Separator(m_dlgWnd, true, 0.50, true);
+		if (!m_targetsp2) {
+			_ASSERT(0);
+			abort();
+		}
+		m_targetcheck = new OWP_CheckBoxA(L"Target", m_model->GetRefPosTargetEnable(), labelheight, false);
+		if (!m_targetcheck) {
+			_ASSERT(0);
+			abort();
+		}
+		m_targetModelCombo = new OWP_ComboBoxA(L"RefPosTargetModel", labelheight);
+		if (!m_targetModelCombo) {
+			_ASSERT(0);
+			abort();
+		}
+		m_targetBoneCombo = new OWP_ComboBoxA(L"RefPosTargetBone", labelheight);
+		if (!m_targetBoneCombo) {
+			_ASSERT(0);
+			abort();
+		}
+
 
 
 		m_texkindCombo = new OWP_ComboBoxA(L"PointSprite Kind", labelheight);
@@ -1069,6 +1125,14 @@ int CRefPosDlg::CreateRefPosWnd()
 
 
 		m_dlgWnd->addParts(*m_space04Label);
+
+		m_dlgWnd->addParts(*m_targetsp1);
+		m_targetsp1->addParts1(*m_targetsp2);
+		m_targetsp1->addParts2(*m_targetBoneCombo);
+		m_targetsp2->addParts1(*m_targetcheck);
+		m_targetsp2->addParts2(*m_targetModelCombo);
+
+
 		m_dlgWnd->addParts(*m_space05Label);
 
 		m_dlgWnd->addParts(*m_intervalsp);
@@ -1082,8 +1146,44 @@ int CRefPosDlg::CreateRefPosWnd()
 		m_texkindCombo->setButtonListener([=, this]() {
 			int comboid = m_texkindCombo->trackPopUpMenu();
 			if ((comboid >= 0) && (m_model != nullptr)) {
-				m_model->SetRefPosTexKind(comboid);
-				m_model->RemakeConstantBuffers();
+				//m_model->SetRefPosTexKind(comboid);
+				//m_model->RemakeConstantBuffers();
+
+				PostMessage(g_mainhwnd, WM_COMMAND, (ID_RMENU_0 + MENUOFFSET_REFPOSDLG), (LPARAM)comboid);
+			}
+			});
+		m_targetModelCombo->setButtonListener([=, this]() {
+			int comboid = m_targetModelCombo->trackPopUpMenu() - 1;
+			if ((comboid >= 0) && (m_model != nullptr)) {
+				//string modelname = m_targetModelCombo->getSelectedComboStr();
+				MODELELEM targetme = g_chascene->GetModelElem(comboid);
+				if (targetme.modelptr != nullptr) {
+					m_model->SetRefPosTargetModel(targetme.modelptr);
+					
+					Params2Dlg_TargetBoneCombo();//モデルが変わったのでボーンも変わる
+					m_targetBoneCombo->setSelectedCombo(0);//モデルが変わったのでボーンコンボを初期化
+					m_targetBoneCombo->callRewrite();//呼ばないと古い情報が表示に残る
+					m_model->SetRefPosTargetBone(nullptr);
+
+				}
+			}
+			else {
+				m_model->SetRefPosTargetModel(nullptr);
+				m_model->SetRefPosTargetBone(nullptr);
+			}
+			});
+		m_targetBoneCombo->setButtonListener([=, this]() {
+			int comboid = m_targetBoneCombo->trackPopUpMenu() - 1;
+			if ((comboid >= 0) && (m_model != nullptr)) {
+				string bonename = m_targetBoneCombo->getSelectedComboStr();
+				CModel* targetmodel = m_model->GetRefPosTargetModel();
+				CBone* targetbone = targetmodel->FindBoneByName(bonename);
+				if ((targetmodel != nullptr) && (targetbone != nullptr)) {
+					m_model->SetRefPosTargetBone(targetbone);
+				}
+			}
+			else {
+				m_model->SetRefPosTargetBone(nullptr);
 			}
 			});
 
@@ -1260,7 +1360,12 @@ int CRefPosDlg::CreateRefPosWnd()
 				m_model->SetRefPosPointDisp(value);
 			}
 			});
-
+		m_targetcheck->setButtonListener([=, this]() {
+			bool value = m_targetcheck->getValue();
+			if (m_model != nullptr) {
+				m_model->SetRefPosTargetEnable(value);
+			}
+			});
 
 		m_dlgWnd->setSize(WindowSize(m_sizex, m_sizey));
 		m_dlgWnd->setPos(WindowPos(m_posx, m_posy));
@@ -1366,6 +1471,12 @@ int CRefPosDlg::Params2Dlg()
 		if (m_skipcheck != nullptr) {
 			m_skipcheck->setValue(skipflag, false);
 		}
+		bool targetflag = m_model->GetRefPosTargetEnable();
+		if (m_targetcheck != nullptr) {
+			m_targetcheck->setValue(targetflag, false);
+		}
+
+
 
 
 		bool soliddisp = m_model->GetRefPosSolidDisp();
@@ -1402,6 +1513,10 @@ int CRefPosDlg::Params2Dlg()
 			m_texkindCombo->setSelectedCombo(texkind);
 		}
 
+		Params2Dlg_TargetModelCombo();
+		Params2Dlg_TargetBoneCombo();
+
+		
 		m_dlgWnd->callRewrite();
 	}
 	else {
@@ -1413,6 +1528,89 @@ int CRefPosDlg::Params2Dlg()
 }
 
 
+int CRefPosDlg::Params2Dlg_TargetModelCombo()
+{
+	CModel* targetmodel = m_model->GetRefPosTargetModel();
+	if (m_targetModelCombo != nullptr) {
+		m_targetModelCombo->ResetCombo();
+		m_targetModelCombo->addString("    ");
+
+		int findselected = -1;
+		int modelnum = g_chascene->GetModelNum();
+		int modelindex;
+		for (modelindex = 0; modelindex < modelnum; modelindex++) {
+			MODELELEM curmodelelem = g_chascene->GetModelElem(modelindex);
+			if (curmodelelem.modelptr != nullptr) {
+				WCHAR modelname[MAX_PATH] = { 0L };
+				wcscpy_s(modelname, MAX_PATH, curmodelelem.modelptr->GetFileName());
+				char mbmodelname[MAX_PATH] = { 0 };
+				WideCharToMultiByte(CP_ACP, 0, modelname, -1, mbmodelname, MAX_PATH, NULL, NULL);
+				m_targetModelCombo->addString(mbmodelname);
+
+				if ((targetmodel != nullptr) && (targetmodel == curmodelelem.modelptr)) {
+					findselected = modelindex;
+				}
+			}
+			else {
+				m_targetModelCombo->addString("invalid name");
+			}
+		}
+
+		if (findselected >= 0) {
+			m_targetModelCombo->setSelectedCombo(findselected + 1);
+		}
+		else {
+			m_targetModelCombo->setSelectedCombo(0);
+			m_model->SetRefPosTargetModel(nullptr);
+		}
+	}
+	else {
+		m_model->SetRefPosTargetModel(nullptr);
+	}
+	return 0;
+}
+int CRefPosDlg::Params2Dlg_TargetBoneCombo()
+{
+	CModel* targetmodel = m_model->GetRefPosTargetModel();
+	CBone* targetbone = m_model->GetRefPosTargetBone();
+	if (m_targetBoneCombo != nullptr) {
+		m_targetBoneCombo->ResetCombo();
+		m_targetBoneCombo->addString("    ");
+
+		if (targetmodel != nullptr) {
+			int findselected = -1;
+			int bonenum = targetmodel->GetBoneListSize();
+			int boneindex;
+			for (boneindex = 0; boneindex < bonenum; boneindex++) {
+				CBone* chkbone = targetmodel->GetBoneByZeroBaseIndex(boneindex);
+				if (chkbone != nullptr) {
+					string bonename = chkbone->GetBoneName();
+					m_targetBoneCombo->addString(bonename);
+					if ((targetbone != nullptr) && (targetbone == chkbone)) {
+						findselected = boneindex;
+					}
+				}
+				else {
+					m_targetBoneCombo->addString("invalid name");
+				}
+			}
+			if (findselected >= 0) {
+				m_targetBoneCombo->setSelectedCombo(findselected + 1);
+			}
+			else {
+				m_targetBoneCombo->setSelectedCombo(0);
+				m_model->SetRefPosTargetBone(nullptr);
+			}
+		}
+		else {
+			m_model->SetRefPosTargetBone(nullptr);
+		}
+	}
+	else {
+		m_model->SetRefPosTargetBone(nullptr);
+	}
+	return 0;
+}
 
 const HWND CRefPosDlg::GetHWnd()
 {

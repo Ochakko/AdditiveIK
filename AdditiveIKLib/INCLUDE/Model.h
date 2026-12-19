@@ -240,7 +240,47 @@ typedef struct tag_ikrotrec
 	};
 }IKROTREC;
 
+class CRefPosTarget
+{
+public:
+	CRefPosTarget() { InitParams(); };
+	~CRefPosTarget() { DestroyObjs(); };
 
+	void InitParams() {
+		m_targetEnable = false;
+		m_targetmodel = nullptr;
+		m_targetbone = nullptr;
+	};
+
+	bool GetTargetEnable()
+	{
+		return m_targetEnable;
+	};
+	void SetTargetEnable(bool srcval) {
+		m_targetEnable = srcval;
+	};
+	CModel* GetTargetModel() {
+		return m_targetmodel;
+	};
+	void SetTargetModel(CModel* srcval) {
+		m_targetmodel = srcval;
+	};
+	CBone* GetTargetBone() {
+		return m_targetbone;
+	};
+	void SetTargetBone(CBone* srcval) {
+		m_targetbone = srcval;
+	};
+
+private:
+	void DestroyObjs() {
+		InitParams();
+	};
+private:
+	bool m_targetEnable;
+	CModel* m_targetmodel;//外部ポインタ
+	CBone* m_targetbone;//外部ポインタ
+};
 
 #define MAXPHYSIKRECCNT		(60 * 60)
 
@@ -4160,6 +4200,29 @@ public: //accesser
 			return m_objno2digelem[srckey];//無い場合は作成
 		}
 	}
+
+
+	bool GetRefPosTargetEnable()
+	{
+		return m_refpostarget.GetTargetEnable();
+	};
+	void SetRefPosTargetEnable(bool srcval) {
+		m_refpostarget.SetTargetEnable(srcval);
+	};
+	CModel* GetRefPosTargetModel() {
+		return m_refpostarget.GetTargetModel();
+	};
+	void SetRefPosTargetModel(CModel* srcval) {
+		return m_refpostarget.SetTargetModel(srcval);
+	};
+	CBone* GetRefPosTargetBone() {
+		return m_refpostarget.GetTargetBone();
+	};
+	void SetRefPosTargetBone(CBone* srcval) {
+		return m_refpostarget.SetTargetBone(srcval);
+	};
+
+
 public:
 	//CRITICAL_SECTION m_CritSection_GetGP;
 	//FUNCMPPARAMS* m_armpparams[6];
@@ -4277,6 +4340,8 @@ private:
 
 	btDynamicsWorld* m_btWorld;//bulletのシミュレーション用オブジェクトへのポインタ。
 	int m_btcnt;//bulletのシミュレーションをしたフレーム数を記録する。初回のシミュレーション時に異なる処理をするために必要である。
+
+	CRefPosTarget m_refpostarget;
 
 
 //以下、privateかつローカルからしか参照しないデータだからアクセッサーも無し。

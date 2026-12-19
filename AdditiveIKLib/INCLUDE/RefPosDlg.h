@@ -53,6 +53,8 @@ public:
 
 private:
 	int CreateRefPosWnd();
+	int Params2Dlg_TargetModelCombo();
+	int Params2Dlg_TargetBoneCombo();
 
 public:
 	int GetRefPosNum() {
@@ -93,6 +95,7 @@ private:
 	bool m_linedisp;
 	bool m_monoflag;
 	bool m_parallaxeffect;
+
 
 	OrgWinGUI::OrgWindow* m_dlgWnd;
 
@@ -185,6 +188,12 @@ private:
 	OrgWinGUI::OWP_Label* m_space05Label;
 	OrgWinGUI::OWP_Label* m_space06Label;
 	OrgWinGUI::OWP_Label* m_space07Label;
+
+	OrgWinGUI::OWP_Separator* m_targetsp1;
+	OrgWinGUI::OWP_Separator* m_targetsp2;
+	OrgWinGUI::OWP_CheckBoxA* m_targetcheck;
+	OrgWinGUI::OWP_ComboBoxA* m_targetModelCombo;
+	OrgWinGUI::OWP_ComboBoxA* m_targetBoneCombo;
 
 	OrgWinGUI::OWP_Separator* m_intervalsp;
 	OrgWinGUI::OWP_Label* m_intervalLabel;

@@ -2088,6 +2088,8 @@ ChaVector4 g_lightdirforall[LIGHTNUMMAX];//2024/02/15 有効無効に関わら�
 //#####################
 
 //Dlgからのメニューオフセットはcoef.hに
+//// (89)はCRefPosDlgをトリガーとする呼び出し用に確保
+//#define MENUOFFSET_REFPOSDLG		(89)
 //// (90)はCRetargetDlgをトリガーとする呼び出し用に確保
 //#define MENUOFFSET_RETARGETDLG		(90)
 //// (91)はCLightsDlgをトリガーとする呼び出し用に確保
@@ -36482,6 +36484,22 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 		}
 		else if (menuid == (ID_RMENU_0 + MENUOFFSET_LIGHTSDLG)) {
 			SetLightDirection();
+		}
+		else if (menuid == (ID_RMENU_0 + MENUOFFSET_REFPOSDLG)) {
+			if (GetCurrentModel() != nullptr) {
+				s_refposdlg.SetVisible(false);
+
+				bool saveunderloading = g_underloading;
+				g_underloading = true;
+				SleepEx(50, TRUE);
+
+				GetCurrentModel()->SetRefPosTexKind((int)lParam);
+				GetCurrentModel()->RemakeConstantBuffers();
+
+				g_underloading = false;
+
+				s_refposdlg.SetVisible(true);
+			}
 		}
 		else if (menuid == (ID_RMENU_0 + MENUOFFSET_BLENDSHAPEDLG)) {
 			int blendshapeindex = (int)lParam;

@@ -1,7 +1,12 @@
 AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
-
+2026/12/20
+　残像Num散スプライトのアップデート
+　　RefPosメニューに　ターゲットモデル、ターゲットボーンを指定するGUIを追加
+　　ポイントタイプの残像がターゲットボーン位置に吸い込まれる表示
+　　RefPosターゲットを指定している場合は　Num散スライダーで　吸い込みポイントの高さを調整
+　　
 2026/12/13
 　新しいFbxSdkに対応
 　　FbxSdk2020.3.12に対応

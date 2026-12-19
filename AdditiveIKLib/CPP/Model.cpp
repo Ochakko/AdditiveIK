@@ -506,7 +506,7 @@ static DWORD s_rigidflag = 0;
 
 
 
-CModel::CModel(int srcrefposmaxnum) : m_camerafbx(), m_frustum(), m_undomotion(), m_undocamera(), m_undoblendshape()
+CModel::CModel(int srcrefposmaxnum) : m_camerafbx(), m_frustum(), m_undomotion(), m_undocamera(), m_undoblendshape(), m_refpostarget()
 {
 	InitializeCriticalSection(&m_CritSection_Node);
 	InitializeCriticalSection(&m_CritSection_MCE);

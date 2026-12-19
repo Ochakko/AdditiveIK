@@ -4017,6 +4017,153 @@ bool CMQOMaterial::GetFaceSkipFlag(CModel* srcmodel)
 	}
 }
 
+int CMQOMaterial::SetRefPosTargetToCB(int srcrefposindex, CModel* srcmodel)
+{
+	if (srcmodel == nullptr) {
+		return 0;
+	}
+
+	if (srcmodel->GetRefPosTargetEnable()) {
+		CBone* targetbone = srcmodel->GetRefPosTargetBone();
+		if (targetbone != nullptr) {
+			ChaVector3 targetpos = targetbone->GetChildWorld();
+			m_cb[srcrefposindex].refpostarget.x = targetpos.x;
+			m_cb[srcrefposindex].refpostarget.y = targetpos.y;
+			m_cb[srcrefposindex].refpostarget.z = targetpos.z;
+			m_cb[srcrefposindex].refpostarget.w = 1.0f;//Enalbe = true
+		}
+		else {
+			m_cb[srcrefposindex].refpostarget.x = 0.0f;
+			m_cb[srcrefposindex].refpostarget.y = 0.0f;
+			m_cb[srcrefposindex].refpostarget.z = 0.0f;
+			m_cb[srcrefposindex].refpostarget.w = 0.0f;//Enable = false
+		}
+	}
+	else {
+		m_cb[srcrefposindex].refpostarget.x = 0.0f;
+		m_cb[srcrefposindex].refpostarget.y = 0.0f;
+		m_cb[srcrefposindex].refpostarget.z = 0.0f;
+		m_cb[srcrefposindex].refpostarget.w = 0.0f;//Enable = false
+	}
+	return 0;
+}
+
+
+int CMQOMaterial::SetRefPosTexSizeToCB(int srcrefposindex, int srctexkind)
+{
+	switch (srctexkind) {
+	case POINTSPRITE_1234:
+		m_cb[srcrefposindex].texsize[0].x = (float)g_spritetex101->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].y = (float)g_spritetex101->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].z = 0.0f;
+		m_cb[srcrefposindex].texsize[0].w = 0.0f;
+		m_cb[srcrefposindex].texsize[1].x = (float)g_spritetex102->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].y = (float)g_spritetex102->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].z = 0.0f;
+		m_cb[srcrefposindex].texsize[1].w = 0.0f;
+		m_cb[srcrefposindex].texsize[2].x = (float)g_spritetex103->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].y = (float)g_spritetex103->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].z = 0.0f;
+		m_cb[srcrefposindex].texsize[2].w = 0.0f;
+		m_cb[srcrefposindex].texsize[3].x = (float)g_spritetex104->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].y = (float)g_spritetex104->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].z = 0.0f;
+		m_cb[srcrefposindex].texsize[3].w = 0.0f;
+		break;
+	case POINTSPRITE_Janken:
+		m_cb[srcrefposindex].texsize[0].x = (float)g_spritetex105->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].y = (float)g_spritetex105->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].z = 0.0f;
+		m_cb[srcrefposindex].texsize[0].w = 0.0f;
+		m_cb[srcrefposindex].texsize[1].x = (float)g_spritetex106->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].y = (float)g_spritetex106->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].z = 0.0f;
+		m_cb[srcrefposindex].texsize[1].w = 0.0f;
+		m_cb[srcrefposindex].texsize[2].x = (float)g_spritetex107->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].y = (float)g_spritetex107->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].z = 0.0f;
+		m_cb[srcrefposindex].texsize[2].w = 0.0f;
+		m_cb[srcrefposindex].texsize[3].x = (float)g_spritetex108->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].y = (float)g_spritetex108->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].z = 0.0f;
+		m_cb[srcrefposindex].texsize[3].w = 0.0f;
+		break;
+	case POINTSPRITE_Marukao:
+		m_cb[srcrefposindex].texsize[0].x = (float)g_spritetex109->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].y = (float)g_spritetex109->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].z = 0.0f;
+		m_cb[srcrefposindex].texsize[0].w = 0.0f;
+		m_cb[srcrefposindex].texsize[1].x = (float)g_spritetex110->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].y = (float)g_spritetex110->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].z = 0.0f;
+		m_cb[srcrefposindex].texsize[1].w = 0.0f;
+		m_cb[srcrefposindex].texsize[2].x = (float)g_spritetex111->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].y = (float)g_spritetex111->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].z = 0.0f;
+		m_cb[srcrefposindex].texsize[2].w = 0.0f;
+		m_cb[srcrefposindex].texsize[3].x = (float)g_spritetex112->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].y = (float)g_spritetex112->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].z = 0.0f;
+		m_cb[srcrefposindex].texsize[3].w = 0.0f;
+		break;
+	case POINTSPRITE_Yubisashi:
+		m_cb[srcrefposindex].texsize[0].x = (float)g_spritetex113->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].y = (float)g_spritetex113->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].z = 0.0f;
+		m_cb[srcrefposindex].texsize[0].w = 0.0f;
+		m_cb[srcrefposindex].texsize[1].x = (float)g_spritetex114->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].y = (float)g_spritetex114->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].z = 0.0f;
+		m_cb[srcrefposindex].texsize[1].w = 0.0f;
+		m_cb[srcrefposindex].texsize[2].x = (float)g_spritetex115->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].y = (float)g_spritetex115->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].z = 0.0f;
+		m_cb[srcrefposindex].texsize[2].w = 0.0f;
+		m_cb[srcrefposindex].texsize[3].x = (float)g_spritetex116->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].y = (float)g_spritetex116->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].z = 0.0f;
+		m_cb[srcrefposindex].texsize[3].w = 0.0f;
+		break;
+	case POINTSPRITE_Star:
+		m_cb[srcrefposindex].texsize[0].x = (float)g_spritetex117->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].y = (float)g_spritetex117->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].z = 0.0f;
+		m_cb[srcrefposindex].texsize[0].w = 0.0f;
+		m_cb[srcrefposindex].texsize[1].x = (float)g_spritetex118->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].y = (float)g_spritetex118->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].z = 0.0f;
+		m_cb[srcrefposindex].texsize[1].w = 0.0f;
+		m_cb[srcrefposindex].texsize[2].x = (float)g_spritetex119->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].y = (float)g_spritetex119->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].z = 0.0f;
+		m_cb[srcrefposindex].texsize[2].w = 0.0f;
+		m_cb[srcrefposindex].texsize[3].x = (float)g_spritetex120->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].y = (float)g_spritetex120->GetHeight() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].z = 0.0f;
+		m_cb[srcrefposindex].texsize[3].w = 0.0f;
+		break;
+	default:
+		m_cb[srcrefposindex].texsize[0].x = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].y = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[0].z = 0.0f;
+		m_cb[srcrefposindex].texsize[0].w = 0.0f;
+		m_cb[srcrefposindex].texsize[1].x = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].y = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[1].z = 0.0f;
+		m_cb[srcrefposindex].texsize[1].w = 0.0f;
+		m_cb[srcrefposindex].texsize[2].x = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].y = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[2].z = 0.0f;
+		m_cb[srcrefposindex].texsize[2].w = 0.0f;
+		m_cb[srcrefposindex].texsize[3].x = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].y = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
+		m_cb[srcrefposindex].texsize[3].z = 0.0f;
+		m_cb[srcrefposindex].texsize[3].w = 0.0f;
+		break;
+	}
+	return 0;
+}
+
 void CMQOMaterial::DrawCommon(
 	bool useGS, bool topoline,
 	RenderContext* rc, myRenderer::RENDEROBJ renderobj,
@@ -4175,116 +4322,8 @@ void CMQOMaterial::DrawCommon(
 		m_cb[currentrefposindex].distortioncenter.z = GetRiverDir().x;
 		m_cb[currentrefposindex].distortioncenter.w = GetRiverDir().y;
 
-		switch (pointspritetexkind) {
-		case POINTSPRITE_1234:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex101->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex101->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex102->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex102->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex103->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex103->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex104->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex104->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Janken:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex105->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex105->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex106->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex106->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex107->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex107->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex108->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex108->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Marukao:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex109->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex109->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex110->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex110->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex111->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex111->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex112->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex112->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Yubisashi:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex113->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex113->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex114->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex114->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex115->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex115->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex116->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex116->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Star:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex117->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex117->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex118->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex118->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex119->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex119->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex120->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex120->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		default:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		}
+		SetRefPosTexSizeToCB(currentrefposindex, pointspritetexkind);
+		SetRefPosTargetToCB(currentrefposindex, renderobj.pmodel);
 
 		m_commonConstantBuffer[currentrefposindex]->CopyToVRAM(m_cb[currentrefposindex]);
 
@@ -4363,117 +4402,8 @@ void CMQOMaterial::DrawCommon(
 		m_cb[currentrefposindex].distortioncenter.z = GetRiverDir().x;
 		m_cb[currentrefposindex].distortioncenter.w = GetRiverDir().y;
 
-		switch (pointspritetexkind) {
-		case POINTSPRITE_1234:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex101->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex101->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex102->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex102->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex103->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex103->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex104->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex104->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Janken:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex105->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex105->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex106->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex106->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex107->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex107->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex108->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex108->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Marukao:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex109->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex109->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex110->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex110->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex111->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex111->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex112->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex112->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Yubisashi:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex113->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex113->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex114->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex114->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex115->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex115->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex116->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex116->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Star:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex117->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex117->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex118->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex118->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex119->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex119->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex120->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex120->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		default:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		}
-
+		SetRefPosTexSizeToCB(currentrefposindex, pointspritetexkind);
+		SetRefPosTargetToCB(currentrefposindex, renderobj.pmodel);
 
 		if (renderobj.renderkind != RENDERKIND_SHADOWMAP) {
 			m_commonConstantBuffer[currentrefposindex]->CopyToVRAM(m_cb[currentrefposindex]);
@@ -4569,116 +4499,8 @@ void CMQOMaterial::DrawCommon(
 		m_cb[currentrefposindex].distortioncenter.z = GetRiverDir().x;
 		m_cb[currentrefposindex].distortioncenter.w = GetRiverDir().y;
 
-		switch (pointspritetexkind) {
-		case POINTSPRITE_1234:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex101->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex101->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex102->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex102->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex103->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex103->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex104->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex104->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Janken:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex105->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex105->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex106->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex106->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex107->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex107->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex108->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex108->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Marukao:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex109->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex109->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex110->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex110->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex111->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex111->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex112->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex112->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Yubisashi:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex113->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex113->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex114->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex114->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex115->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex115->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex116->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex116->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Star:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_spritetex117->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_spritetex117->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_spritetex118->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_spritetex118->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_spritetex119->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_spritetex119->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_spritetex120->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_spritetex120->GetHeight() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		default:
-			m_cb[currentrefposindex].texsize[0].x = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].y = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[0].z = 0.0f;
-			m_cb[currentrefposindex].texsize[0].w = 0.0f;
-			m_cb[currentrefposindex].texsize[1].x = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].y = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[1].z = 0.0f;
-			m_cb[currentrefposindex].texsize[1].w = 0.0f;
-			m_cb[currentrefposindex].texsize[2].x = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].y = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[2].z = 0.0f;
-			m_cb[currentrefposindex].texsize[2].w = 0.0f;
-			m_cb[currentrefposindex].texsize[3].x = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].y = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[currentrefposindex].texsize[3].z = 0.0f;
-			m_cb[currentrefposindex].texsize[3].w = 0.0f;
-			break;
-		}
+		SetRefPosTexSizeToCB(currentrefposindex, pointspritetexkind);
+		SetRefPosTargetToCB(currentrefposindex, renderobj.pmodel);
 
 		if (renderobj.renderkind != RENDERKIND_SHADOWMAP) {
 			m_commonConstantBuffer[currentrefposindex]->CopyToVRAM(m_cb[currentrefposindex]);
@@ -4831,116 +4653,8 @@ void CMQOMaterial::InstancingDrawCommon(RenderContext* rc, myRenderer::RENDEROBJ
 			m_cb[0].distortioncenter.w = 0.0f;
 		}
 
-		switch (pointspritetexkind) {
-		case POINTSPRITE_1234:
-			m_cb[0].texsize[0].x = (float)g_spritetex101->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex101->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex102->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex102->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex103->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex103->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex104->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex104->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Janken:
-			m_cb[0].texsize[0].x = (float)g_spritetex105->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex105->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex106->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex106->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex107->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex107->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex108->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex108->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Marukao:
-			m_cb[0].texsize[0].x = (float)g_spritetex109->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex109->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex110->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex110->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex111->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex111->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex112->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex112->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Yubisashi:
-			m_cb[0].texsize[0].x = (float)g_spritetex113->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex113->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex114->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex114->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex115->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex115->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex116->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex116->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Star:
-			m_cb[0].texsize[0].x = (float)g_spritetex117->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex117->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex118->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex118->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex119->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex119->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex120->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex120->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		default:
-			m_cb[0].texsize[0].x = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		}
+		SetRefPosTexSizeToCB(0, pointspritetexkind);
+		SetRefPosTargetToCB(0, renderobj.pmodel);
 
 		m_commonConstantBuffer[0]->CopyToVRAM(m_cb[0]);
 	}
@@ -5024,116 +4738,9 @@ void CMQOMaterial::InstancingDrawCommon(RenderContext* rc, myRenderer::RENDEROBJ
 			m_cb[0].distortioncenter.w = 0.0f;
 		}
 
-		switch (pointspritetexkind) {
-		case POINTSPRITE_1234:
-			m_cb[0].texsize[0].x = (float)g_spritetex101->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex101->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex102->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex102->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex103->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex103->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex104->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex104->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Janken:
-			m_cb[0].texsize[0].x = (float)g_spritetex105->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex105->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex106->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex106->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex107->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex107->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex108->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex108->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Marukao:
-			m_cb[0].texsize[0].x = (float)g_spritetex109->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex109->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex110->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex110->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex111->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex111->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex112->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex112->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Yubisashi:
-			m_cb[0].texsize[0].x = (float)g_spritetex113->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex113->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex114->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex114->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex115->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex115->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex116->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex116->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Star:
-			m_cb[0].texsize[0].x = (float)g_spritetex117->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex117->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex118->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex118->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex119->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex119->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex120->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex120->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		default:
-			m_cb[0].texsize[0].x = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		}
+		SetRefPosTexSizeToCB(0, pointspritetexkind);
+		SetRefPosTargetToCB(0, renderobj.pmodel);
+
 		if (renderobj.renderkind != RENDERKIND_SHADOWMAP) {
 			m_commonConstantBuffer[0]->CopyToVRAM(m_cb[0]);
 		}
@@ -5230,116 +4837,8 @@ void CMQOMaterial::InstancingDrawCommon(RenderContext* rc, myRenderer::RENDEROBJ
 			m_cb[0].distortioncenter.w = 0.0f;
 		}
 
-		switch (pointspritetexkind) {
-		case POINTSPRITE_1234:
-			m_cb[0].texsize[0].x = (float)g_spritetex101->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex101->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex102->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex102->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex103->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex103->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex104->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex104->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Janken:
-			m_cb[0].texsize[0].x = (float)g_spritetex105->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex105->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex106->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex106->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex107->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex107->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex108->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex108->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Marukao:
-			m_cb[0].texsize[0].x = (float)g_spritetex109->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex109->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex110->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex110->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex111->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex111->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex112->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex112->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Yubisashi:
-			m_cb[0].texsize[0].x = (float)g_spritetex113->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex113->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex114->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex114->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex115->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex115->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex116->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex116->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		case POINTSPRITE_Star:
-			m_cb[0].texsize[0].x = (float)g_spritetex117->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_spritetex117->GetHeight() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_spritetex118->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_spritetex118->GetHeight() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_spritetex119->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_spritetex119->GetHeight() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_spritetex120->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_spritetex120->GetHeight() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		default:
-			m_cb[0].texsize[0].x = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].y = (float)g_fpssprite.GetTexture(1)->GetWidth() / 255.0f;
-			m_cb[0].texsize[0].z = 0.0f;
-			m_cb[0].texsize[0].w = 0.0f;
-			m_cb[0].texsize[1].x = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].y = (float)g_fpssprite.GetTexture(2)->GetWidth() / 255.0f;
-			m_cb[0].texsize[1].z = 0.0f;
-			m_cb[0].texsize[1].w = 0.0f;
-			m_cb[0].texsize[2].x = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].y = (float)g_fpssprite.GetTexture(3)->GetWidth() / 255.0f;
-			m_cb[0].texsize[2].z = 0.0f;
-			m_cb[0].texsize[2].w = 0.0f;
-			m_cb[0].texsize[3].x = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].y = (float)g_fpssprite.GetTexture(4)->GetWidth() / 255.0f;
-			m_cb[0].texsize[3].z = 0.0f;
-			m_cb[0].texsize[3].w = 0.0f;
-			break;
-		}
+		SetRefPosTexSizeToCB(0, pointspritetexkind);
+		SetRefPosTargetToCB(0, renderobj.pmodel);
 
 		if (renderobj.renderkind != RENDERKIND_SHADOWMAP) {
 			m_commonConstantBuffer[0]->CopyToVRAM(m_cb[0]);

@@ -99,6 +99,8 @@ enum {//g_dsaxisvalue[], g_dsaxisOverTh[], g_dsaxisMOverTh[]のインデック�
 //ID_RMENU_0を足して使う
 //#####################
 //Dlgからのメニューオフセットはcoef.hに　100以降はAdditiveIK.cppに
+// (89)はCRefPosDlgをトリガーとする呼び出し用に確保
+#define MENUOFFSET_REFPOSDLG		(89)
 // (90)はCRetargetDlgをトリガーとする呼び出し用に確保
 #define MENUOFFSET_RETARGETDLG			(90)
 // (91)はCLightsDlgをトリガーとする呼び出し用に確保

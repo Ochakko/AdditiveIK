@@ -96,6 +96,7 @@ struct SConstantBuffer {
 	ChaVector4 distortionscale;//x:distortionscale, y:riverflowrate
 	ChaVector4 distortioncenter;//xy:seacenter, zw:riverdir
 	ChaVector4 texsize[4];//2026/12/05 x:texsizeX/255, y:texsizeY/255
+	ChaVector4 refpostarget;//2026/12/19 posx, posy, posz, enable
 
 	void Init() {
 		mWorld.SetIdentity();
@@ -133,6 +134,7 @@ struct SConstantBuffer {
 		texsize[1].SetParams(1.0f, 1.0f, 0.0f, 0.0f);
 		texsize[2].SetParams(1.0f, 1.0f, 0.0f, 0.0f);
 		texsize[3].SetParams(1.0f, 1.0f, 0.0f, 0.0f);
+		refpostarget.SetParams(0.0f, 0.0f, 0.0f, 0.0f);
 	};
 };
 
@@ -502,6 +504,8 @@ private:
 	int SetWhiteTexture();
 	int SetBlackTexture();
 	int SetDiffuseTexture();
+	int SetRefPosTexSizeToCB(int srcrefposindex, int srctexkind);
+	int SetRefPosTargetToCB(int srcrefposindex, CModel* srcmodel);
 
 public:
 	//accesser
