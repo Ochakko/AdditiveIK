@@ -645,11 +645,9 @@ int CDispObj::RemakeConstantBuffers(ID3D12Device* pdev, int pointspritetexkind)
 			int curtrinum = 0;
 			bool withboneflag = true;
 			int result0 = m_pm4->GetDispMaterial(materialcnt, &curmat, &curoffset, &curtrinum);
-			if ((result0 == 0) && (curmat != NULL) && (curtrinum > 0)) {
-				if (curmat) {
-					int objtype = 0;
-					result = curmat->RemakeConstantBuffers(objtype, pointspritetexkind);
-				}
+			if ((result0 == 0) && (curmat != nullptr) && (curtrinum > 0)) {
+				int objtype = 0;
+				result = curmat->RemakeConstantBuffers(objtype, pointspritetexkind);
 			}
 		}
 	}
@@ -660,13 +658,17 @@ int CDispObj::RemakeConstantBuffers(ID3D12Device* pdev, int pointspritetexkind)
 		int blno;
 		for (blno = 0; blno < m_pm3->GetOptMatNum(); blno++) {
 			MATERIALBLOCK* currb = m_pm3->GetMatBlock() + blno;
-			CMQOMaterial* curmat;
-			curmat = currb->mqomat;
-			bool withboneflag = false;
-			int vertextype = 1;//pm3
-			if (curmat) {
-				int objtype = 1;
-				result = curmat->RemakeConstantBuffers(objtype, pointspritetexkind);
+			if (currb != nullptr) {
+				CMQOMaterial* curmat;
+				curmat = currb->mqomat;
+				int materialno = currb->materialno;
+				int curtrinum = currb->endface - currb->startface;
+				bool withboneflag = false;
+				int vertextype = 1;//pm3
+				if ((materialno >= 0) && (curmat != nullptr) && (curtrinum > 0)) {
+					int objtype = 1;
+					result = curmat->RemakeConstantBuffers(objtype, pointspritetexkind);
+				}
 			}
 		}
 	}

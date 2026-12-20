@@ -13,6 +13,7 @@
 
 #include <ChaFile.h>
 
+#include <Bone.h>
 #include <GrassElem.h>
 #include <Model.h>
 #include <MQOObject.h>
@@ -92,6 +93,8 @@ int CChaFile::InitParams()
 	m_motspeed = 1.0f;
 
 	m_footrigdlg = nullptr;
+
+	m_refpostargetmap.clear();
 
 	return 0;
 }
@@ -348,7 +351,9 @@ int CChaFile::WriteFileInfo()
 	//version 1031 : 2026/07/20 1.0.0.84へ向けて  UpdateThreads, BtThreads追加
 	//CallF(Write2File("  <FileInfo>\r\n    <kind>AdditiveIK_ProjectFile</kind>\r\n    <version>1031</version>\r\n    <type>0</type>\r\n  </FileInfo>\r\n"), return 1);
 	//version 1032 : 2026/12/06 1.0.0.85へ向けて  CameraSpeed追加
-	CallF(Write2File("  <FileInfo>\r\n    <kind>AdditiveIK_ProjectFile</kind>\r\n    <version>1032</version>\r\n    <type>0</type>\r\n  </FileInfo>\r\n"), return 1);
+	//CallF(Write2File("  <FileInfo>\r\n    <kind>AdditiveIK_ProjectFile</kind>\r\n    <version>1032</version>\r\n    <type>0</type>\r\n  </FileInfo>\r\n"), return 1);
+	//version 1033 : 2026/12/20 1.0.0.86へ向けて  RefPosTargetEnable, RefPosTargetModel, RefPosTargetBone追加
+	CallF(Write2File("  <FileInfo>\r\n    <kind>AdditiveIK_ProjectFile</kind>\r\n    <version>1033</version>\r\n    <type>0</type>\r\n  </FileInfo>\r\n"), return 1);
 
 	
 	CallF( Write2File( "  <ProjectInfo>\r\n" ), return 1 );
@@ -452,6 +457,22 @@ int CChaFile::WriteChara(bool limitdegflag, MODELELEM* srcme, WCHAR* projname,
 	}
 	else {
 		CallF(Write2File("    <RefPosFaceSkip>0</RefPosFaceSkip>\r\n"), return 1);
+	}
+
+
+	int refpostargetenable = curmodel->GetRefPosTargetEnable() ? 1 : 0;
+	CallF(Write2File("    <RefPosTargetEnable>%d</RefPosTargetEnable>\r\n", refpostargetenable), return 1);
+	if (curmodel->GetRefPosTargetModel() != nullptr) {
+		WCHAR wfilename[MAX_PATH] = { 0L };
+		wcscpy_s(wfilename, MAX_PATH, curmodel->GetRefPosTargetModel()->GetFileName());
+		char mbfilename[MAX_PATH] = { 0 };
+		WideCharToMultiByte(CP_ACP, 0, wfilename, -1, mbfilename, MAX_PATH, NULL, NULL);
+		CallF(Write2File("    <RefPosTargetModel>%s</RefPosTargetModel>\r\n", mbfilename), return 1);
+
+		if (curmodel->GetRefPosTargetBone() != nullptr) {
+			CallF(Write2File("    <RefPosTargetBone>%s</RefPosTargetBone>\r\n",
+				curmodel->GetRefPosTargetBone()->GetBoneName()), return 1);
+		}
 	}
 
 
@@ -1261,6 +1282,33 @@ int CChaFile::LoadChaFile(bool limitdegflag, WCHAR* strpath,
 
 
 	//ReadCharaより後でセット
+
+	{//RefPosTarget
+		std::map<CModel*, REFPOSTARGETELEM>::iterator itrrefpostarget;
+		for (itrrefpostarget = m_refpostargetmap.begin(); itrrefpostarget != m_refpostargetmap.end(); itrrefpostarget++) {
+			CModel* pmodel = itrrefpostarget->first;
+			if (pmodel != nullptr) {
+				pmodel->SetRefPosTargetModel(nullptr);
+				pmodel->SetRefPosTargetBone(nullptr);
+
+				REFPOSTARGETELEM elem;
+				elem.Init();
+				elem = itrrefpostarget->second;
+				if (elem.getwmodelname == 0) {
+					CModel* targetmodel = g_chascene->GetModel(elem.wmodelname);
+					if (targetmodel != nullptr) {
+						pmodel->SetRefPosTargetModel(targetmodel);
+
+						CBone* targetbone = targetmodel->GetBoneByName(elem.bonename);
+						if (targetbone != nullptr) {
+							pmodel->SetRefPosTargetBone(targetbone);
+						}
+					}
+				}
+			}
+		}
+	}
+
 	if (getfov) {
 		g_chacamera.SetFovY(tempfovy * (float)(PI / 180.0));
 	}
@@ -1511,6 +1559,12 @@ int CChaFile::ReadChara(bool limitdegflag, int charanum, int characnt,
 	int getgrassbendscale = 0;
 	float grassbendscale = 1.0f;
 
+	int getrefpostargetenable = 0;
+	int refpostargetenable = 0;
+	int getrefpostargetmodel = 0;
+	char refpostargetmodelname[MAX_PATH] = { 0 };
+	int getrefpostargetbone = 0;
+	char refpostargetbonename[MAX_PATH] = { 0 };
 
 	int refnum = 0;
 	int impnum = 0;
@@ -1556,6 +1610,12 @@ int CChaFile::ReadChara(bool limitdegflag, int charanum, int characnt,
 	getrefposDec = Read_Int(xmlbuf, "<RefPosDec>", "</RefPosDec>", &refposDec);
 	getrefposSkip = Read_Int(xmlbuf, "<RefPosSkip>", "</RefPosSkip>", &refposSkip);
 	getrefposKind = Read_Int(xmlbuf, "<RefPosKind>", "</RefPosKind>", &refposKind);
+
+
+	getrefpostargetenable = Read_Int(xmlbuf, "<RefPosTargetEnable>", "</RefPosTargetEnable>", &refpostargetenable);
+	getrefpostargetmodel = Read_Str(xmlbuf, "<RefPosTargetModel>", "</RefPosTargetModel>", refpostargetmodelname, MAX_PATH);
+	getrefpostargetbone = Read_Str(xmlbuf, "<RefPosTargetBone>", "</RefPosTargetBone>", refpostargetbonename, MAX_PATH);
+
 
 
 	int grassflag = 0;
@@ -1846,6 +1906,25 @@ int CChaFile::ReadChara(bool limitdegflag, int charanum, int characnt,
 	if (setrefposKind != POINTSPRITE_1234) {
 		newmodel->RemakeConstantBuffers();//必要
 	}
+	
+	bool brefpostargetenable = (refpostargetenable == 1) ? true : false;
+	newmodel->SetRefPosTargetEnable(brefpostargetenable);
+	
+
+	REFPOSTARGETELEM refpostargetelem;
+	refpostargetelem.Init();
+	refpostargetelem.getwmodelname = getrefpostargetmodel;
+	refpostargetelem.getbonename = getrefpostargetbone;
+	if (getrefpostargetmodel == 0) {
+		WCHAR wfilename1[MAX_PATH] = { 0L };
+		MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED,
+			refpostargetmodelname, -1, wfilename1, MAX_PATH);
+		wcscpy_s(refpostargetelem.wmodelname, MAX_PATH, wfilename1);
+	}
+	if (getrefpostargetbone == 0) {
+		strcpy_s(refpostargetelem.bonename, MAX_PATH, refpostargetbonename);
+	}
+	m_refpostargetmap[newmodel] = refpostargetelem;
 
 
 	//newmodel->m_tmpmotspeed = m_motspeed;

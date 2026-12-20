@@ -18,6 +18,25 @@ class CFootRigDlg;
 
 #include "../AdditiveIK/StructHistory.h"
 
+typedef struct tag_refpostargetelem
+{
+	tag_refpostargetelem() {
+		Init();
+	};
+	void Init() {
+		getwmodelname = 0;
+		ZeroMemory(wmodelname, sizeof(WCHAR) * MAX_PATH);
+		getbonename = 0;
+		ZeroMemory(bonename, sizeof(char) * MAX_PATH);
+	};
+
+	int getwmodelname;
+	WCHAR wmodelname[MAX_PATH];
+	int getbonename;
+	char bonename[MAX_PATH];
+}REFPOSTARGETELEM;
+
+
 class CChaFile : public CXMLIO
 {
 public:
@@ -77,6 +96,8 @@ private:
 	int (*m_ImpMenu)( int selindex );
 
 	float m_motspeed;
+
+	std::map<CModel*, REFPOSTARGETELEM> m_refpostargetmap;
 };
 
 #endif
