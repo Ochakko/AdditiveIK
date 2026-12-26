@@ -15785,7 +15785,7 @@ LRESULT CALLBACK OpenMqoDlgProc(HWND hDlgWnd, UINT msg, WPARAM wp, LPARAM lp)
 				wfilename[0] = 0L;
 				WCHAR waFolderPath[MAX_PATH];
 				//SHGetSpecialFolderPath(NULL, waFolderPath, CSIDL_PROGRAMS, 0);//これではAppDataのパスになってしまう
-				swprintf_s(waFolderPath, MAX_PATH, L"C:\\Program Files\\OchakkoLAB\\AdditiveIK1.0.0.85\\Test\\");
+				swprintf_s(waFolderPath, MAX_PATH, L"C:\\Program Files\\OchakkoLAB\\AdditiveIK1.0.0.86\\Test\\");
 				ofn.lpstrInitialDir = waFolderPath;
 				ofn.lpstrFile = wfilename;
 
@@ -27324,7 +27324,15 @@ int TimelineCursorToMotion()
 {
 	if (g_chascene && s_owpTimeline && GetCurrentModel() && GetCurrentModel()->ExistCurrentMotion()) {
 
-		GetCurrentBoneFromTimeline(&s_curboneno);
+		if (g_previewMOA == 0) {
+			GetCurrentBoneFromTimeline(&s_curboneno);
+		}
+		else {
+			//2026/12/26
+			//MOA再生中に　DualSenseのスティックを倒して歩く場合
+			//この関数により選択ジョイントが変わると　カメラロックオンしているジョイントが変わってしまうため
+			//ボーンの選択を変更しない
+		}
 
 		// カーソル位置を姿勢に反映。
 		if ((g_previewFlag == 0) && 
@@ -39523,6 +39531,14 @@ void DSCrossButtonSelectTree(bool firstctrlselect)
 
 
 	if (!s_owpTimeline) {
+		return;
+	}
+
+	if (g_previewMOA != 0) {
+		//2026/12/26
+		//MOA再生中に　DualSenseのスティックを倒して歩く場合
+		//この関数により選択ジョイントが変わると　カメラロックオンしているジョイントが変わってしまうため
+		//何もしないでリターンする
 		return;
 	}
 
