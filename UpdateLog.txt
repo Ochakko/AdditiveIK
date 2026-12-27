@@ -1,8 +1,8 @@
 AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
-2026/12/26
-　AdditiveIK 1.0.0.86 RC1(リリース候補1)
+2026/12/27
+　AdditiveIK 1.0.0.86 release
 　　新しいFbxSdkに対応
 　　　FbxSdk2020.3.12に対応
 　　　https://www.autodesk.com/products/fbx/overview

@@ -1868,7 +1868,7 @@ int CChaFile::ReadChara(bool limitdegflag, int charanum, int characnt,
 		setrefposPointSize = refposPointSize;
 	}
 	float setrefposPower = 0.5f;
-	if ((getrefposPower == 0) && (refposPower >= 0.1f) && (refposPower <= 2.0f)) {
+	if ((getrefposPower == 0) && (refposPower >= REFPOS_POINT_MINPOW) && (refposPower <= REFPOS_POINT_MAXPOW)) {
 		setrefposPower = refposPower;
 	}
 	int setrefposDec = 25;

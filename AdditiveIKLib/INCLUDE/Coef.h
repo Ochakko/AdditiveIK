@@ -34,6 +34,8 @@ enum {//CModel::m_refpos_texkind
 };
 #define REFPOS_POINT_MAXTEXSIZE		200.0
 #define REFPOS_POINT_MAXDEC			4000.0
+#define REFPOS_POINT_MINPOW			0.0
+#define REFPOS_POINT_MAXPOW			2.0
 
 
 enum {//g_underWriteFbxState

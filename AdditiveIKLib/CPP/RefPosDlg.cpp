@@ -980,7 +980,8 @@ int CRefPosDlg::CreateRefPosWnd()
 			_ASSERT(0);
 			abort();
 		}
-		m_powSlider = new OWP_Slider((double)m_model->GetRefPosPow(), 0.1, 2.0);
+		//m_powSlider = new OWP_Slider((double)m_model->GetRefPosPow(), 0.1, 2.0);
+		m_powSlider = new OWP_Slider((double)m_model->GetRefPosPow(), REFPOS_POINT_MINPOW, REFPOS_POINT_MAXPOW);//2026/12/27 min:0.1-->0.0
 		if (!m_powSlider) {
 			_ASSERT(0);
 			abort();
