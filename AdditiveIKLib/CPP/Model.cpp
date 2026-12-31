@@ -6936,266 +6936,184 @@ int CModel::SetMQOMaterial( CMQOMaterial* newmqomat, FbxSurfaceMaterial* pMateri
 
 //texture
 
-	//if (strstr(tmpname, "plane__35_") != 0) {
-	//	int dbgflag1 = 1;
-	//}
-
-	//if ((strstr(tmpname, "Terrain") != 0) || (strstr(tmpname, "terrain") != 0)) {
-	//	int dbgflag2 = 1;
-	//}
-
-	//bool findalbedometal = false;
 	{
-		FbxProperty pProperty;
-		pProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sDiffuse);
-		int lLayeredTextureCount = pProperty.GetSrcObjectCount<FbxLayeredTexture>();
-		if (lLayeredTextureCount > 0)
-		{
-			for (int j = 0; j < lLayeredTextureCount; ++j)
-			{
-				FbxLayeredTexture* lLayeredTexture = pProperty.GetSrcObject<FbxLayeredTexture>(j);
-				int lNbTextures = lLayeredTexture->GetSrcObjectCount<FbxTexture>();
-				for (int k = 0; k < lNbTextures; ++k)
-				{
-					//char* nameptr = (char*)lLayeredTexture->GetName();
-					if (lLayeredTexture->GetName()) {
-						FbxVector2 fbxuvscale = lLayeredTexture->GetUVScaling();
-						ChaVectorDbl2 chauvscale;
-						chauvscale.SetParams(fmax(1.0, fbxuvscale[0]), fmax(1.0, fbxuvscale[1]));
-						FbxVector2 fbxuvoffset = lLayeredTexture->GetUVTranslation();
-						ChaVectorDbl2 chauvoffset;
-						chauvoffset.SetParams(fbxuvoffset[0], fbxuvoffset[1]);
+		FbxProperty lProperty;
 
-						char tempname[256];
-						strcpy_s(tempname, 256, lLayeredTexture->GetName());
-						bool emissiveflag = false;
-						SetMaterialTexNames(0, newmqomat, tempname,
-							lLayeredTexture->GetWrapModeU(), lLayeredTexture->GetWrapModeV(),
-							chauvscale, chauvoffset, emissiveflag);	
-						break;
-					}
-				}
-			}
+		//Diffuse Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sDiffuse);
+		if (lProperty.IsValid()) {
+			GetTextureNames(0, lProperty, newmqomat);
 		}
-		else
-		{
-			//no layered texture simply get on the property
-			int lNbTextures = pProperty.GetSrcObjectCount<FbxTexture>();
-			if (lNbTextures > 0)
-			{
-				for (int j = 0; j < lNbTextures; ++j)
-				{
-					FbxFileTexture* lTexture = pProperty.GetSrcObject<FbxFileTexture>(j);
-					if (lTexture)
-					{
-						char* nameptr = (char*)lTexture->GetFileName();
-						if (nameptr) {
-							FbxVector2 fbxuvscale = lTexture->GetUVScaling();
-							ChaVectorDbl2 chauvscale;
-							chauvscale.SetParams(fmax(1.0, fbxuvscale[0]), fmax(1.0, fbxuvscale[1]));
-							FbxVector2 fbxuvoffset = lTexture->GetUVTranslation();
-							ChaVectorDbl2 chauvoffset;
-							chauvoffset.SetParams(fbxuvoffset[0], fbxuvoffset[1]);
 
-							char tempname[256];
-							strcpy_s(tempname, 256, nameptr);
-							bool emissiveflag = false;
-							SetMaterialTexNames(0, newmqomat, tempname,
-								lTexture->GetWrapModeU(), lTexture->GetWrapModeV(),
-								chauvscale, chauvoffset, emissiveflag);
-						}
-					}
-				}
-			}
+		//DiffuseFactor Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sDiffuseFactor);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
 		}
+
+		//Emissive Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sEmissive);
+		if (lProperty.IsValid()) {
+			GetTextureNames(2, lProperty, newmqomat);
+		}
+
+		//EmissiveFactor Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sEmissiveFactor);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(2, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+
+		//Ambient Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sAmbient);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+		//AmbientFactor Textures
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+		//Specular Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sSpecular);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+		//SpecularFactor Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sSpecularFactor);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+		//Shininess Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sShininess);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+		//Bump Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sBump);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(1, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+		//Normal Map Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sNormalMap);
+		if (lProperty.IsValid()) {
+			GetTextureNames(1, lProperty, newmqomat);
+		}
+
+		//Transparent Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sTransparentColor);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+		//TransparencyFactor Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sTransparencyFactor);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+		//Reflection Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sReflection);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
+		//ReflectionFactor Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sReflectionFactor);
+		if (lProperty.IsValid()) {
+			//GetTextureNames(0, lProperty, newmqomat);
+			int dbgflag1 = 1;
+		}
+
 	}
-
-	{
-		FbxProperty pProperty;
-		pProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sNormalMap);
-		int lLayeredTextureCount = pProperty.GetSrcObjectCount<FbxLayeredTexture>();
-		if (lLayeredTextureCount > 0)
-		{
-			for (int j = 0; j < lLayeredTextureCount; ++j)
-			{
-				FbxLayeredTexture* lLayeredTexture = pProperty.GetSrcObject<FbxLayeredTexture>(j);
-				int lNbTextures = lLayeredTexture->GetSrcObjectCount<FbxTexture>();
-				for (int k = 0; k < lNbTextures; ++k)
-				{
-					//char* nameptr = (char*)lLayeredTexture->GetName();
-					if (lLayeredTexture->GetName()) {
-						FbxVector2 fbxuvscale = lLayeredTexture->GetUVScaling();
-						ChaVectorDbl2 chauvscale;
-						chauvscale.SetParams(fmax(1.0, fbxuvscale[0]), fmax(1.0, fbxuvscale[1]));
-						FbxVector2 fbxuvoffset = lLayeredTexture->GetUVTranslation();
-						ChaVectorDbl2 chauvoffset;
-						chauvoffset.SetParams(fbxuvoffset[0], fbxuvoffset[1]);
-
-						char tempname[256];
-						strcpy_s(tempname, 256, lLayeredTexture->GetName());
-						bool emissiveflag = false;
-						SetMaterialTexNames(1, newmqomat, tempname,
-							lLayeredTexture->GetWrapModeU(), lLayeredTexture->GetWrapModeV(),
-							chauvscale, chauvoffset, emissiveflag);
-						break;
-					}
-				}
-			}
-		}
-		else
-		{
-			//no layered texture simply get on the property
-			int lNbTextures = pProperty.GetSrcObjectCount<FbxTexture>();
-			if (lNbTextures > 0)
-			{
-				for (int j = 0; j < lNbTextures; ++j)
-				{
-					FbxFileTexture* lTexture = pProperty.GetSrcObject<FbxFileTexture>(j);
-					if (lTexture)
-					{
-						char* nameptr = (char*)lTexture->GetFileName();
-						if (nameptr) {
-							FbxVector2 fbxuvscale = lTexture->GetUVScaling();
-							ChaVectorDbl2 chauvscale;
-							chauvscale.SetParams(fmax(1.0, fbxuvscale[0]), fmax(1.0, fbxuvscale[1]));
-							FbxVector2 fbxuvoffset = lTexture->GetUVTranslation();
-							ChaVectorDbl2 chauvoffset;
-							chauvoffset.SetParams(fbxuvoffset[0], fbxuvoffset[1]);
-
-							char tempname[256];
-							strcpy_s(tempname, 256, nameptr);
-							bool emissiveflag = false;
-							SetMaterialTexNames(1, newmqomat, tempname,
-								lTexture->GetWrapModeU(), lTexture->GetWrapModeV(),
-								chauvscale, chauvoffset, emissiveflag);
-						}
-					}
-				}
-			}
-		}
-	}
-
-	{
-		FbxProperty pProperty;
-		pProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sEmissive);
-		int lLayeredTextureCount = pProperty.GetSrcObjectCount<FbxLayeredTexture>();
-		if (lLayeredTextureCount > 0)
-		{
-			for (int j = 0; j < lLayeredTextureCount; ++j)
-			{
-				FbxLayeredTexture* lLayeredTexture = pProperty.GetSrcObject<FbxLayeredTexture>(j);
-				int lNbTextures = lLayeredTexture->GetSrcObjectCount<FbxTexture>();
-				for (int k = 0; k < lNbTextures; ++k)
-				{
-					//char* nameptr = (char*)lLayeredTexture->GetName();
-					if (lLayeredTexture->GetName()) {
-						FbxVector2 fbxuvscale = lLayeredTexture->GetUVScaling();
-						ChaVectorDbl2 chauvscale;
-						chauvscale.SetParams(fmax(1.0, fbxuvscale[0]), fmax(1.0, fbxuvscale[1]));
-						FbxVector2 fbxuvoffset = lLayeredTexture->GetUVTranslation();
-						ChaVectorDbl2 chauvoffset;
-						chauvoffset.SetParams(fbxuvoffset[0], fbxuvoffset[1]);
-
-						char tempname[256];
-						strcpy_s(tempname, 256, lLayeredTexture->GetName());
-						bool emissiveflag = true;
-						SetMaterialTexNames(2, newmqomat, tempname,
-							lLayeredTexture->GetWrapModeU(), lLayeredTexture->GetWrapModeV(),
-							chauvscale, chauvoffset, emissiveflag);
-						break;
-					}
-				}
-			}
-		}
-		else
-		{
-			//no layered texture simply get on the property
-			int lNbTextures = pProperty.GetSrcObjectCount<FbxTexture>();
-			if (lNbTextures > 0)
-			{
-				for (int j = 0; j < lNbTextures; ++j)
-				{
-					FbxFileTexture* lTexture = pProperty.GetSrcObject<FbxFileTexture>(j);
-					if (lTexture)
-					{
-						char* nameptr = (char*)lTexture->GetFileName();
-						if (nameptr) {
-							FbxVector2 fbxuvscale = lTexture->GetUVScaling();
-							ChaVectorDbl2 chauvscale;
-							chauvscale.SetParams(fmax(1.0, fbxuvscale[0]), fmax(1.0, fbxuvscale[1]));
-							FbxVector2 fbxuvoffset = lTexture->GetUVTranslation();
-							ChaVectorDbl2 chauvoffset;
-							chauvoffset.SetParams(fbxuvoffset[0], fbxuvoffset[1]);
-
-							char tempname[256];
-							strcpy_s(tempname, 256, nameptr);
-							bool emissiveflag = true;
-							SetMaterialTexNames(2, newmqomat, tempname,
-								lTexture->GetWrapModeU(), lTexture->GetWrapModeV(),
-								chauvscale, chauvoffset, emissiveflag);
-						}
-					}
-				}
-			}
-		}
-	}
-
-
-
-	//{
-	//	FbxProperty pProperty;
-	//	pProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sShininess);
-	//	int lLayeredTextureCount = pProperty.GetSrcObjectCount<FbxLayeredTexture>();
-	//	if (lLayeredTextureCount > 0)
-	//	{
-	//		for (int j = 0; j < lLayeredTextureCount; ++j)
-	//		{
-	//			FbxLayeredTexture* lLayeredTexture = pProperty.GetSrcObject<FbxLayeredTexture>(j);
-	//			int lNbTextures = lLayeredTexture->GetSrcObjectCount<FbxTexture>();
-	//			for (int k = 0; k < lNbTextures; ++k)
-	//			{
-	//				//char* nameptr = (char*)lLayeredTexture->GetName();
-	//				if (lLayeredTexture->GetName()) {
-	//					char tempname[256];
-	//					strcpy_s(tempname, 256, lLayeredTexture->GetName());
-	//					SetMaterialTexNames(newmqomat, tempname);
-	//				}
-	//			}
-	//		}
-	//	}
-	//	else
-	//	{
-	//		//no layered texture simply get on the property
-	//		int lNbTextures = pProperty.GetSrcObjectCount<FbxTexture>();
-	//		if (lNbTextures > 0)
-	//		{
-	//			for (int j = 0; j < lNbTextures; ++j)
-	//			{
-	//				FbxFileTexture* lTexture = pProperty.GetSrcObject<FbxFileTexture>(j);
-	//				if (lTexture)
-	//				{
-	//					char* nameptr = (char*)lTexture->GetFileName();
-	//					if (nameptr) {
-	//						char tempname[256];
-	//						strcpy_s(tempname, 256, nameptr);
-	//						SetMaterialTexNames(newmqomat, tempname);
-	//					}
-	//				}
-	//			}
-	//		}
-	//	}
-	//}
-	//if (newmqomat->GetTex() && (strlen(newmqomat->GetTex()) > 0)) {
-	//	if ((strstr(newmqomat->GetTex(), "_13.png") != 0) || (strstr(newmqomat->GetTex(), "_15.png") != 0) || (strstr(newmqomat->GetTex(), "_16.png") != 0)) {
-	//		//2023/09/24 VRoidの服の裾(すそ)に透過の印を付ける
-	//		//上方において　((FbxSurfacePhong*)pMaterial)->TransparencyFactor != 0.0についてもSetTransparent(1)
-	//		newmqomat->SetTransparent(1);
-	//	}
-	//}
-
 
    return 0;
 }
+
+void CModel::GetTextureNames(int textype, FbxProperty& pProperty, CMQOMaterial* newmqomat)
+{
+	int lLayeredTextureCount = pProperty.GetSrcObjectCount<FbxLayeredTexture>();
+	if (lLayeredTextureCount > 0)
+	{
+		for (int j = 0; j < lLayeredTextureCount; ++j)
+		{
+			FbxLayeredTexture* lLayeredTexture = pProperty.GetSrcObject<FbxLayeredTexture>(j);
+			if (lLayeredTexture != nullptr) {
+				int lNbTextures = lLayeredTexture->GetSrcObjectCount<FbxFileTexture>();
+				if (lNbTextures > 1) {
+					int dbgflag1 = 1;
+				}
+				for (int k = 0; k < lNbTextures; ++k)
+				{
+					FbxFileTexture* lFileTexture = lLayeredTexture->GetSrcObject<FbxFileTexture>(k);
+					if (lFileTexture != nullptr) {
+						FbxVector2 fbxuvscale = lFileTexture->GetUVScaling();
+						ChaVectorDbl2 chauvscale;
+						chauvscale.SetParams(fmax(1.0, fbxuvscale[0]), fmax(1.0, fbxuvscale[1]));
+						FbxVector2 fbxuvoffset = lFileTexture->GetUVTranslation();
+						ChaVectorDbl2 chauvoffset;
+						chauvoffset.SetParams(fbxuvoffset[0], fbxuvoffset[1]);
+
+						char tempname[256];
+						strcpy_s(tempname, 256, lFileTexture->GetFileName());
+						bool emissiveflag = false;
+						SetMaterialTexNames(textype, newmqomat, tempname,
+							lFileTexture->GetWrapModeU(), lFileTexture->GetWrapModeV(),
+							chauvscale, chauvoffset, emissiveflag);
+						//break;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		//no layered texture simply get on the property
+		if (pProperty.GetSrcObjectCount<FbxTexture>() > 0)
+		{			
+			for (int j = 0; j < pProperty.GetSrcObjectCount<FbxFileTexture>(); ++j)
+			{
+				if (j >= 1) {
+					int dbgflag1 = 1;
+				}
+				FbxFileTexture* lTexture = pProperty.GetSrcObject<FbxFileTexture>(j);
+				if (lTexture != nullptr) {
+					char tempname[256];
+					strcpy_s(tempname, 256, (char*)lTexture->GetFileName());
+					FbxVector2 fbxuvscale = lTexture->GetUVScaling();
+					ChaVectorDbl2 chauvscale;
+					chauvscale.SetParams(fmax(1.0, fbxuvscale[0]), fmax(1.0, fbxuvscale[1]));
+					FbxVector2 fbxuvoffset = lTexture->GetUVTranslation();
+					ChaVectorDbl2 chauvoffset;
+					chauvoffset.SetParams(fbxuvoffset[0], fbxuvoffset[1]);
+
+
+					bool emissiveflag = false;
+					SetMaterialTexNames(textype, newmqomat, tempname,
+						lTexture->GetWrapModeU(), lTexture->GetWrapModeV(),
+						chauvscale, chauvoffset, emissiveflag);
+				}
+			}
+		}
+	}
+}
+
 
 int CModel::SetMaterialTexNames(int textype, CMQOMaterial* newmqomat, char* tempname,
 	FbxTexture::EWrapMode addressU, FbxTexture::EWrapMode addressV,
@@ -7234,7 +7152,9 @@ int CModel::SetMaterialTexNames(int textype, CMQOMaterial* newmqomat, char* temp
 	char* lastp = strrchr(temptexname, '.');
 	if (!lastp) {
 		//newmqomat->Add2Tex(".tga");
-		strcat_s(temptexname, ".tga");
+		//strcat_s(temptexname, ".tga");
+
+		//strcat_s(temptexname, ".png");//拡張子指定なしの場合　png　2026/12/31
 	}
 	else if (strcmp(lastp, ".psd") == 0) {
 		strcpy(lastp, ".png");
@@ -7273,7 +7193,12 @@ int CModel::SetMaterialTexNames(int textype, CMQOMaterial* newmqomat, char* temp
 	newmqomat->SetUVOffset(chauvoffset);//2024/03/05
 
 
-	if ((emissiveflag || (strstr(temptexname, "_E.") != 0)) && (newmqomat->GetEmissiveTex() && !(newmqomat->GetEmissiveTex()[0]))) {
+	if (strstr(temptexname, "_LOD") != 0) {
+		int dbgflag1 = 1;
+	}
+
+	if ((emissiveflag || (strstr(temptexname, "_E.") != 0) || (strstr(temptexname, "_Emission") != 0) || (strstr(temptexname, "_emission") != 0)) && 
+		(newmqomat->GetEmissiveTex() && !(newmqomat->GetEmissiveTex()[0]))) {
 		//2024/06/14 emissive texture
 		newmqomat->SetEmissiveTex(temptexname);
 		newmqomat->SetAddressU_emissive(addressU);
@@ -7295,10 +7220,30 @@ int CModel::SetMaterialTexNames(int textype, CMQOMaterial* newmqomat, char* temp
 	//2025/06/28 if文順番変更　テクスチャファイル名にAlbedo_Normal, Albedo_Metalicと付くものがあるので　albedo判定はNormal,Metalよりも後でする
 	else if ((newmqomat->GetAlbedoTex() && !(newmqomat->GetAlbedoTex()[0])) &&
 		((strstr(temptexname, "albedo") != 0) || (strstr(temptexname, "Albedo") != 0) ||
-		(strstr(temptexname, "_Base") != 0) || (strstr(temptexname, "_BC.") != 0))) {
+			(strstr(temptexname, "_Base") != 0) || (strstr(temptexname, "_BC.") != 0) || 
+			(strstr(temptexname, "_Color") != 0) || (strstr(temptexname, "_color") != 0))) {
 		newmqomat->SetAlbedoTex(temptexname);
 		newmqomat->SetAddressU_albedo(addressU);
 		newmqomat->SetAddressV_albedo(addressV);
+	}
+
+	else if ((strstr(temptexname, "_AmbientOcclusion") != 0) || (strstr(temptexname, "_ambientocclusion") != 0)) {
+
+		//2026/12/31 skip
+
+	}else if((strstr(temptexname, "_Thickness") != 0) || (strstr(temptexname, "_thickness") != 0)) {
+
+		//2026/12/31 skip
+
+	}
+	else if ((strstr(temptexname, "_Smoothness") != 0) || (strstr(temptexname, "_smoothness") != 0)) {
+
+		//2026/12/31 skip
+
+	}
+	else if ((strstr(temptexname, "_Mask") != 0) || (strstr(temptexname, "_mask") != 0)) {
+
+		//2026/12/31 skip
 
 	}else if (newmqomat->GetTex() && !(newmqomat->GetTex()[0]) && (strstr(temptexname, "NoneBlack") == nullptr)) {
 		//TexNameに一回もセットされていない場合に　TexNameにtemptexnameをセット

@@ -1,6 +1,12 @@
 AdditiveIK UpdateLog
 https://github.com/Ochakko/AdditiveIK
 
+2026/12/31
+　〇テクスチャ読み込み処理を修正
+　
+　〇ドキュメントをWordファイルからPDFファイルに変更
+　
+　
 2026/12/27
 　AdditiveIK 1.0.0.86 release
 　　新しいFbxSdkに対応

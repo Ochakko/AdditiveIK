@@ -1413,6 +1413,7 @@ private:
 	//int ComputeShapeDeformation2(FbxNode* pNode, FbxMesh* pMesh, FbxTime& pTime, FbxAnimLayer * pAnimLayer, CMQOObject* curobj, char* takename );
 
 	int SetMQOMaterial( CMQOMaterial* newmqomat, FbxSurfaceMaterial* material );
+	void GetTextureNames(int textype, FbxProperty& pProperty, CMQOMaterial* newmqomat);
 	int SetMaterialTexNames(int textype, CMQOMaterial* newmqomat, char* tempname,
 		FbxTexture::EWrapMode addressU, FbxTexture::EWrapMode addressV, 
 		ChaVectorDbl2 chauvscale, ChaVectorDbl2 chauvoffset, bool emissiveflag);

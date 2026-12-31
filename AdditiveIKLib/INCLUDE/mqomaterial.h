@@ -496,7 +496,6 @@ public:
 
 	int RemakeDiffuseTexture();
 
-
 private:
 	int InitParams(int srcrefposnum);
 
