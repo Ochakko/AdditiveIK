@@ -15798,7 +15798,7 @@ LRESULT CALLBACK OpenMqoDlgProc(HWND hDlgWnd, UINT msg, WPARAM wp, LPARAM lp)
 				wfilename[0] = 0L;
 				WCHAR waFolderPath[MAX_PATH];
 				//SHGetSpecialFolderPath(NULL, waFolderPath, CSIDL_PROGRAMS, 0);//これではAppDataのパスになってしまう
-				swprintf_s(waFolderPath, MAX_PATH, L"C:\\Program Files\\OchakkoLAB\\AdditiveIK1.0.0.86\\Test\\");
+				swprintf_s(waFolderPath, MAX_PATH, L"C:\\Program Files\\OchakkoLAB\\AdditiveIK1.0.0.87\\Test\\");
 				ofn.lpstrInitialDir = waFolderPath;
 				ofn.lpstrFile = wfilename;
 
@@ -33269,11 +33269,15 @@ int OnRenderSelect(myRenderer::RenderingEngine* re, RenderContext* pRenderContex
 		return 0;
 	}
 
-	int renderflag = ((s_dispselect || g_chacamera.GetCamTargetDisp()) && (s_select != nullptr)) ? 1 : 0;
-
+	//int renderflag = ((s_dispselect || g_chacamera.GetCamTargetDisp()) && (s_select != nullptr)) ? 1 : 0;
+	int renderflag = ((s_dispselect || g_chacamera.GetCamTargetDisp()) && (s_select != nullptr) && (g_bonemarkflag != 0)) ? 1 : 0;//2027/01/02
+	
 	if (g_chacamera.GetCamTargetDisp() == false) {
 		if ((g_previewFlag != 4) && (g_previewFlag != 5)) {
-			if (s_select && (s_curboneno >= 0) && (g_previewFlag == 0) && (GetCurrentModel() && GetCurrentModel()->GetModelDisp()) && (g_bonemarkflag != 0)) {//underchecking
+			
+			//2027/01/02 ボーンマーク非表示時にもマウスでIK可能にするためにはここの条件にg_bomemarkflagを含めない
+			if (s_select && (s_curboneno >= 0) && (g_previewFlag == 0) && (GetCurrentModel() && GetCurrentModel()->GetModelDisp())) {
+			//if (s_select && (s_curboneno >= 0) && (g_previewFlag == 0) && (GetCurrentModel() && GetCurrentModel()->GetModelDisp()) && (g_bonemarkflag != 0)) {//underchecking
 				//SetSelectCol();
 				SetSelectState();
 				RenderSelectMark(re, pRenderContext, renderflag);
