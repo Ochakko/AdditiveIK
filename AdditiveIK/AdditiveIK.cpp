@@ -7993,6 +7993,7 @@ LRESULT CALLBACK AppMsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
 				if (g_preciseRotation) {
 					delta *= 0.25f;
 				}
+				delta *= g_physicsmvrate;//2027/01/01
 
 				s_ikselectmat = s_selm;
 
@@ -25625,6 +25626,7 @@ int OnFrameKeyboard()
 				OnChangeIKKind(false);
 			}
 			else {
+				//Stream Deck 32buttons
 				if (!g_shiftkey && g_controlkey && (g_keybuf[VK_F13] & 0x80) && ((g_savekeybuf[VK_F13] & 0x80) == 0)) {
 					g_ikkind = IKKIND_ROTATE;
 					OnChangeIKKind(false);
@@ -36922,6 +36924,7 @@ LRESULT CALLBACK MainWindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 			if (g_preciseRotation) {
 				delta *= 0.25f;
 			}
+			delta *= g_physicsmvrate;//2027/01/01
 
 			s_ikselectmat = s_selm;
 
@@ -37769,6 +37772,7 @@ int OnMouseMoveFunc()
 				if (g_preciseRotation == true) {
 					deltax *= 0.250f;
 				}
+				deltax *= g_physicsmvrate;//2027/01/01
 
 				if (g_edittarget == EDITTARGET_MORPH) {
 					//::MessageBox(s_3dwnd, L"EdittingMorph mode now. \nClick red frog and change graph mode!",
@@ -37837,6 +37841,7 @@ int OnMouseMoveFunc()
 				if (g_preciseRotation == true) {
 					deltax *= 0.250f;
 				}
+				deltax *= g_physicsmvrate;//2027/01/01
 
 				//OutputToInfoWnd(INFOCOLOR_INFO, L"AdditiveIK.cpp : MouseMoveFunc 4");
 
