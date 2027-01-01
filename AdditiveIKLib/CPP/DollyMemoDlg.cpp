@@ -1036,9 +1036,12 @@ int CDollyMemoDlg::SetNames()
 
 	vector<DOLLYELEM2> newhistory;
 	size_t owpnum = m_owpelemvec.size();
-	if (owpnum <= 0) {
-		return 0;
-	}
+
+	//2027/01/02 DollyMemoが空でもダイアログを作成するために　ここではリターンしない
+	//if (owpnum <= 0) {
+	//	return 0;
+	//}
+
 	int owpindex;
 	for (owpindex = 0; owpindex < owpnum; owpindex++) {
 		newhistory.push_back(m_owpelemvec[owpindex]->GetDollyElem());
@@ -1664,15 +1667,21 @@ bool CDollyMemoDlg::CheckInitializedVer3(WCHAR* envdir)
 	}
 }
 
-int CDollyMemoDlg::LoadDollyMemo(std::vector<DOLLYELEM2>& vecdolly, WCHAR* envdir)
+int CDollyMemoDlg::LoadDollyMemo(std::vector<DOLLYELEM2>& vecdolly, WCHAR* envdir, WCHAR* appdir)
 {
 	vecdolly.clear();
 	if (envdir == nullptr) {
-		_ASSERT(0);
-		return 1;
+		if (appdir == nullptr) {
+			_ASSERT(0);
+			return 0;
+		}
+		else {
+			wcscpy_s(m_envdir, MAX_PATH, appdir);
+		}
 	}
-	wcscpy_s(m_envdir, MAX_PATH, envdir);
-
+	else {
+		wcscpy_s(m_envdir, MAX_PATH, envdir);
+	}
 
 	bool initialized_ver3 = CheckInitializedVer3(envdir);
 	if (!initialized_ver3) {

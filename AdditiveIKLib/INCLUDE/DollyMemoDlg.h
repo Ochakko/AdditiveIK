@@ -96,7 +96,7 @@ public:
 		return m_createdflag;
 	};
 
-	int LoadDollyMemo(std::vector<DOLLYELEM2>& vecdolly, WCHAR* envdir);
+	int LoadDollyMemo(std::vector<DOLLYELEM2>& vecdolly, WCHAR* envdir, WCHAR* appdir);
 	bool CheckInitializedVer3(WCHAR* envdir);
 	bool LoadDollyMemo_ver1(std::vector<DOLLYELEM2>& vecdolly);
 	bool LoadDollyMemo_ver2(std::vector<DOLLYELEM2>& vecdolly);

@@ -10481,6 +10481,12 @@ int OpenFile()
 			else {
 				result = 1;
 			}
+
+			//2027/01/02 fbx単体読み込み時にもDollyMemoDlgを作成
+			if (!s_dollymemodlg.GetCreatedFlag()) {
+				CreateDollyMemoDlg(nullptr);
+			}
+
 			s_filterindex = 1;
 		}
 		else if (cmpmqo == 0) {
@@ -10499,6 +10505,12 @@ int OpenFile()
 			else {
 				result = 1;
 			}
+
+			//2027/01/02 mqo単体読み込み時にもDollyMemoDlgを作成
+			if (!s_dollymemodlg.GetCreatedFlag()) {
+				CreateDollyMemoDlg(nullptr);
+			}
+
 			s_filterindex = 1;
 		}
 		else if (cmpref == 0) {
@@ -19511,6 +19523,10 @@ int LoadEnvFiles(WCHAR* projdir, WCHAR* projname)
 		if (bret == 0) {
 			::MessageBox(NULL, L"ディレクトリの作成に失敗しました。\n書き込み禁止ディレクトリの可能性があります。\n保存場所を変えて再試行してみてください。", L"エラー", MB_OK);
 			_ASSERT(0);
+
+			//envフォルダが無くても　ダイアログは作成する
+			CreateDollyMemoDlg(envdir);
+
 			return 1;
 		}
 	}
@@ -19523,7 +19539,7 @@ int LoadEnvFiles(WCHAR* projdir, WCHAR* projname)
 	LoadSkyParamsFile(envdir);
 	LoadFogParamsFile(envdir);
 	LoadDofParamsFile(envdir);
-	
+
 	CreateDollyMemoDlg(envdir);
 
 	return 0;
@@ -28900,7 +28916,7 @@ int CreateDollyMemoDlg(WCHAR* envdir)
 	std::vector<DOLLYELEM2> vecdolly;
 	vecdolly.clear();
 	//s_dollymemodlg.SetOnShow(true);//2024/02/27 ダイアログを出したときにカメラが動いてしまうのを防止
-	s_dollymemodlg.LoadDollyMemo(vecdolly, envdir);
+	s_dollymemodlg.LoadDollyMemo(vecdolly, envdir, s_appFolder);
 	//s_dollymemodlg.SetNames(vecdolly);
 
 	return 0;
@@ -37913,7 +37929,10 @@ int OnMouseMoveFunc()
 			}
 
 			//2025/11/24 SetPostureChildOfCamera使用時に　ChildModelがカクカクしないように細かく動かす必要有り
-			deltax *= 0.10f;
+			//deltax *= 0.10f;
+
+			//2027/01/02 他と同様にEditRate倍する　細かく動かしたい場合にはEditRateスライダー値を小さくすればよい
+			deltax *= g_physicsmvrate;
 
 			CameraForEditTwist(deltax);
 		}
@@ -37936,8 +37955,12 @@ int OnMouseMoveFunc()
 			}
 
 			//2025/11/24 SetPostureChildOfCamera使用時に　ChildModelがカクカクしないように細かく動かす必要有り
-			rotxz *= 0.10f;
-			roty *= 0.10f;
+			//rotxz *= 0.10f;
+			//roty *= 0.10f;
+
+			//2027/01/02 他と同様にEditRate倍する　細かく動かしたい場合にはEditRateスライダー値を小さくすればよい
+			rotxz *= g_physicsmvrate;
+			roty *= g_physicsmvrate;
 
 
 			CameraForEditRotate(rotxz, roty);

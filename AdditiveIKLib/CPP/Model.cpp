@@ -6974,6 +6974,7 @@ int CModel::SetMQOMaterial( CMQOMaterial* newmqomat, FbxSurfaceMaterial* pMateri
 		}
 
 		//AmbientFactor Textures
+		lProperty = pMaterial->FindProperty(FbxSurfaceMaterial::sAmbientFactor);
 		if (lProperty.IsValid()) {
 			//GetTextureNames(0, lProperty, newmqomat);
 			int dbgflag1 = 1;
