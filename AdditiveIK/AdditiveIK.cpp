@@ -25615,19 +25615,29 @@ int OnFrameKeyboard()
 				g_preciseRotation = !g_preciseRotation;
 			}
 
-			if (!g_shiftkey && g_controlkey && (g_keybuf[VK_F13] & 0x80) && ((g_savekeybuf[VK_F13] & 0x80) == 0)) {
-				g_ikkind = IKKIND_ROTATE;
-				OnChangeIKKind(false);
-			}
-			if (!g_shiftkey && g_controlkey && (g_keybuf[VK_F14] & 0x80) && ((g_savekeybuf[VK_F14] & 0x80) == 0)) {
-				g_ikkind = IKKIND_MOVE;
-				OnChangeIKKind(false);
-			}
-			if (!g_shiftkey && g_controlkey && (g_keybuf[VK_F15] & 0x80) && ((g_savekeybuf[VK_F15] & 0x80) == 0)) {
-				g_ikkind = IKKIND_SCALE;
-				OnChangeIKKind(false);
-			}
 
+			if (g_shiftkey && !g_controlkey && (g_keybuf['0'] & 0x80) && ((g_savekeybuf['0'] & 0x80) == 0)) {
+				//TourBoxのTopButton
+				g_ikkind++;
+				if (g_ikkind >= IKKIND_MAX) {
+					g_ikkind = IKKIND_ROTATE;
+				}
+				OnChangeIKKind(false);
+			}
+			else {
+				if (!g_shiftkey && g_controlkey && (g_keybuf[VK_F13] & 0x80) && ((g_savekeybuf[VK_F13] & 0x80) == 0)) {
+					g_ikkind = IKKIND_ROTATE;
+					OnChangeIKKind(false);
+				}
+				if (!g_shiftkey && g_controlkey && (g_keybuf[VK_F14] & 0x80) && ((g_savekeybuf[VK_F14] & 0x80) == 0)) {
+					g_ikkind = IKKIND_MOVE;
+					OnChangeIKKind(false);
+				}
+				if (!g_shiftkey && g_controlkey && (g_keybuf[VK_F15] & 0x80) && ((g_savekeybuf[VK_F15] & 0x80) == 0)) {
+					g_ikkind = IKKIND_SCALE;
+					OnChangeIKKind(false);
+				}
+			}
 
 			if (!g_shiftkey && g_controlkey && (g_keybuf[VK_F20] & 0x80) && ((g_savekeybuf[VK_F20] & 0x80) == 0)) {
 				//Toggle CameraAnimSwitch
@@ -37079,7 +37089,7 @@ HWND CreateMainWindow()
 
 
 	WCHAR strwindowname[MAX_PATH] = { 0L };
-	swprintf_s(strwindowname, MAX_PATH, L"AdditiveIK Ver1.0.0.86 : No.%d : ", s_appcnt);//本体のバージョン
+	swprintf_s(strwindowname, MAX_PATH, L"AdditiveIK Ver1.0.0.87 : No.%d : ", s_appcnt);//本体のバージョン
 
 	s_rcmainwnd.top = 0;
 	s_rcmainwnd.left = 0;
@@ -40663,7 +40673,7 @@ void SetMainWindowTitle()
 
 
 	WCHAR strmaintitle[MAX_PATH * 3] = { 0L };
-	swprintf_s(strmaintitle, MAX_PATH * 3, L"AdditiveIK Ver1.0.0.86 : No.%d : ", s_appcnt);//本体のバージョン
+	swprintf_s(strmaintitle, MAX_PATH * 3, L"AdditiveIK Ver1.0.0.87 : No.%d : ", s_appcnt);//本体のバージョン
 
 
 	if (GetCurrentModel() && g_chascene) {

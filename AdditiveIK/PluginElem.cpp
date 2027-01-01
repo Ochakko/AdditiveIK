@@ -393,7 +393,10 @@
 //#define MB2VERSION 210085
 
 //2026/12/13 先頭に２を付加
-#define MB2VERSION 210086
+//#define MB2VERSION 210086
+
+//2027/01/01 先頭に２を付加
+#define MB2VERSION 210087
 
 CPluginElem::CPluginElem()
 {
